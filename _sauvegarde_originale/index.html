@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HUMANITY 2046 — The Time Museum</title>
+  <meta name="description" content="HUMANITY 2046, the Time Museum: an immersive digital museum exploring the history of technology, the world in 2026 and humanity in 2046.">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<!--
+  =====================================================================
+  HUMANITY 2046 — THE TIME MUSEUM — index.html
+  ---------------------------------------------------------------------
+  This file contains the STRUCTURE of the museum.
+    style.css  decides how it LOOKS.
+    script.js  decides how it BEHAVES.
+
+  Reading guide (top to bottom):
+    A. Top bar, world navigation, progress rail, side arrows
+    B. THE MUSEUM  (everything the visitor walks through)
+         1. THE MAIN HALL   a drawn architectural hall (SVG) with 4 hotspots
+         2. ROOM 1 PAST     historical technology collections
+         3. ROOM 2 PRESENT  international events from 2026
+         4. ROOM 3 FUTURE   the 2046 Experience
+    C. Innovation Bridge guided-tour panel
+    D. The "veil" used for room-to-room transitions
+  =====================================================================
+-->
+
+<body data-view="hall">
+
+  <a class="skip-link" href="#museum">Skip to the museum</a>
+  <div class="sr-only" id="live-region" aria-live="polite"></div>
+
+  <noscript>
+    <p class="noscript">HUMANITY 2046 needs JavaScript to run. Please enable it in your browser.</p>
+  </noscript>
+
+
+  <!-- =================================================================
+       A. TOP BAR AND NAVIGATION (always visible, kept minimal)
+       ================================================================= -->
+  <header class="topbar">
+    <button type="button" class="brand" id="brand-btn" aria-label="HUMANITY 2046 — return to the main hall">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-text">HUMANITY <b>2046</b></span>
+    </button>
+
+    <div class="topbar-right">
+      <button type="button" class="entrance-btn" id="entrance-btn">← Main hall</button>
+      <button type="button" class="bridge-btn js-start-tour" id="bridge-start">
+        <span aria-hidden="true">✦</span>
+        <span class="bridge-btn-text">Innovation Bridge</span>
+      </button>
+    </div>
+  </header>
+
+  <nav class="world-nav" id="world-nav" aria-label="Museum rooms">
+    <button type="button" class="world-btn" data-world="0"><span class="wb-name">Past</span><span class="wb-year">2007–2025</span></button>
+    <button type="button" class="world-btn" data-world="1"><span class="wb-name">Present</span><span class="wb-year">2026</span></button>
+    <button type="button" class="world-btn" data-world="2"><span class="wb-name">Future</span><span class="wb-year">2046</span></button>
+  </nav>
+
+  <div class="rail" aria-hidden="true"><div class="rail-cover" id="rail-cover"></div></div>
+
+  <button type="button" class="edge-btn edge-prev is-hidden" id="edge-prev" aria-label="Previous room"><span aria-hidden="true">‹</span><span class="edge-label" id="edge-prev-label"></span></button>
+  <button type="button" class="edge-btn edge-next is-hidden" id="edge-next" aria-label="Next room"><span class="edge-label" id="edge-next-label"></span><span aria-hidden="true">›</span></button>
+
+
+  <!-- =================================================================
+       B. THE MUSEUM
+       ================================================================= -->
+  <main class="museum" id="museum">
+
+
+    <!-- =============================================================
+         1. THE MAIN HALL — the entrance
+         The hall is ONE drawing (SVG) in one-point perspective.
+         The four elements with class "hs" (hotspot) are the interactive
+         zones: the Past door, the Present door, the Future portal and
+         the central Innovation Bridge installation.
+         Each hotspot has two layers:
+           .hs-mono   grey version (what you see at first)
+           .hs-color  coloured version (fades in on hover)
+         ============================================================= -->
+    <section class="hall" id="hall" aria-label="Museum main hall">
+
+      <div class="hall-scroll" id="hall-scroll">
+        <svg class="hall-svg" id="hall-svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" role="group" aria-label="The main hall. Four zones can be explored: Past, Present, Future and the Innovation Bridge.">
+          <defs>
+            <!-- Architecture gradients -->
+            <linearGradient id="gCeil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#030409"/><stop offset="1" stop-color="#161b26"/></linearGradient>
+            <linearGradient id="gFloor" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#04050a"/><stop offset="1" stop-color="#1a202b"/></linearGradient>
+            <linearGradient id="gWallL" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#04050a"/><stop offset="1" stop-color="#1d2330"/></linearGradient>
+            <linearGradient id="gWallR" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#04050a"/><stop offset="1" stop-color="#1d2330"/></linearGradient>
+            <linearGradient id="gBack" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#131825"/><stop offset="1" stop-color="#0a0d14"/></linearGradient>
+            <radialGradient id="gSheen" cx="800" cy="720" r="560" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#d4dbe9" stop-opacity=".2"/><stop offset="1" stop-color="#d4dbe9" stop-opacity="0"/></radialGradient>
+
+            <!-- Door lights: grey (mono) and coloured -->
+            <linearGradient id="gDoorMono" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e3e6ec" stop-opacity=".5"/><stop offset="1" stop-color="#8c93a1" stop-opacity=".16"/></linearGradient>
+            <linearGradient id="gDoorGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FBE9B7"/><stop offset=".55" stop-color="#C9A55C"/><stop offset="1" stop-color="#6d4f1c"/></linearGradient>
+            <linearGradient id="gDoorCyan" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D6FAFF"/><stop offset=".55" stop-color="#4FD1E8"/><stop offset="1" stop-color="#0d5a6b"/></linearGradient>
+            <linearGradient id="gPortalMono" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3e6ec" stop-opacity=".16"/><stop offset="1" stop-color="#e3e6ec" stop-opacity=".5"/></linearGradient>
+            <linearGradient id="gPortalColor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9BB5FF"/><stop offset=".5" stop-color="#4FD1E8"/><stop offset="1" stop-color="#7C5CFF"/></linearGradient>
+
+            <!-- Light spilling on the floor -->
+            <radialGradient id="gSpillMono"><stop offset="0" stop-color="#dfe3ea" stop-opacity=".22"/><stop offset="1" stop-color="#dfe3ea" stop-opacity="0"/></radialGradient>
+            <radialGradient id="gSpillGold"><stop offset="0" stop-color="#E9C77B" stop-opacity=".6"/><stop offset="1" stop-color="#E9C77B" stop-opacity="0"/></radialGradient>
+            <radialGradient id="gSpillCyan"><stop offset="0" stop-color="#6FE3F5" stop-opacity=".55"/><stop offset="1" stop-color="#6FE3F5" stop-opacity="0"/></radialGradient>
+            <radialGradient id="gSpillBlue"><stop offset="0" stop-color="#7C8CFF" stop-opacity=".55"/><stop offset="1" stop-color="#7C8CFF" stop-opacity="0"/></radialGradient>
+
+            <!-- Central installation -->
+            <linearGradient id="gBeamMono" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity=".15"/></linearGradient>
+            <linearGradient id="gBeamColor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8D7BFF" stop-opacity="0"/><stop offset=".35" stop-color="#8D7BFF"/><stop offset=".65" stop-color="#4FD1E8"/><stop offset="1" stop-color="#C9A55C"/></linearGradient>
+          </defs>
+
+          <!-- ===== Architecture: walls, ceiling, floor ===== -->
+          <rect x="0" y="0" width="1600" height="900" fill="#030409"/>
+          <polygon points="0,0 1600,0 1100,269 500,269" fill="url(#gCeil)"/>
+          <polygon points="0,900 1600,900 1100,606 500,606" fill="url(#gFloor)"/>
+          <polygon points="0,0 500,269 500,606 0,900" fill="url(#gWallL)"/>
+          <polygon points="1600,0 1100,269 1100,606 1600,900" fill="url(#gWallR)"/>
+          <rect x="500" y="269" width="600" height="337" fill="url(#gBack)"/>
+          <polygon points="0,900 1600,900 1100,606 500,606" fill="url(#gSheen)"/>
+
+          <!-- Back wall panels -->
+          <g stroke="rgba(255,255,255,0.05)" stroke-width="1">
+            <line x1="560" y1="269" x2="560" y2="606"/><line x1="620" y1="269" x2="620" y2="606"/>
+            <line x1="680" y1="269" x2="680" y2="606"/><line x1="740" y1="269" x2="740" y2="606"/>
+            <line x1="860" y1="269" x2="860" y2="606"/><line x1="920" y1="269" x2="920" y2="606"/>
+            <line x1="980" y1="269" x2="980" y2="606"/><line x1="1040" y1="269" x2="1040" y2="606"/>
+          </g>
+
+          <!-- Ceiling light strip and cove lights -->
+          <polygon points="780,0 820,0 807.5,269 792.5,269" fill="rgba(220,230,255,0.11)"/>
+          <g stroke="rgba(220,230,255,0.22)" stroke-width="2" fill="none">
+            <polyline points="0,60 500,291"/><polyline points="1600,60 1100,291"/>
+            <polyline points="0,860 500,591"/><polyline points="1600,860 1100,591"/>
+          </g>
+
+          <!-- Floor perspective lines -->
+          <g stroke="rgba(255,255,255,0.05)" stroke-width="1">
+            <line x1="200" y1="900" x2="575" y2="606"/><line x1="400" y1="900" x2="650" y2="606"/>
+            <line x1="600" y1="900" x2="725" y2="606"/><line x1="800" y1="900" x2="800" y2="606"/>
+            <line x1="1000" y1="900" x2="875" y2="606"/><line x1="1200" y1="900" x2="950" y2="606"/>
+            <line x1="1400" y1="900" x2="1025" y2="606"/>
+          </g>
+
+          <!-- Structural ribs: the hall cross-section repeated at five depths -->
+          <g fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1.5">
+            <rect x="104.3" y="56.1" width="1391.3" height="782.6"/>
+            <rect x="228.6" y="122.9" width="1142.9" height="642.9"/>
+            <rect x="329.4" y="177" width="941.2" height="529.4"/>
+            <rect x="409.8" y="220.2" width="780.5" height="439"/>
+            <rect x="466.7" y="250.8" width="666.7" height="375"/>
+          </g>
+
+          <!-- Columns (left, then right) -->
+          <g fill="#0b0e15" stroke="rgba(255,255,255,0.08)" stroke-width="1">
+            <rect x="104.3" y="56.1" width="52.2" height="782.6"/>
+            <rect x="424" y="227.9" width="28.2" height="423"/>
+            <rect x="1443.5" y="56.1" width="52.2" height="782.6"/>
+            <rect x="1147.8" y="227.9" width="28.2" height="423"/>
+          </g>
+          <g stroke="rgba(220,230,255,0.22)" stroke-width="1.5">
+            <line x1="156.5" y1="56.1" x2="156.5" y2="838.7"/><line x1="452.2" y1="227.9" x2="452.2" y2="650.9"/>
+            <line x1="1443.5" y1="56.1" x2="1443.5" y2="838.7"/><line x1="1147.8" y1="227.9" x2="1147.8" y2="650.9"/>
+          </g>
+
+
+          <!-- ===== HOTSPOT: FUTURE (portal in the back wall) ===== -->
+          <g class="hs hs-future" id="hs-future" data-zone="future" role="button" tabindex="0" aria-label="Future, 2046. The 2046 Experience. Press Enter to explore.">
+            <polygon class="hs-mono" points="720,606 880,606 960,700 640,700" fill="url(#gSpillMono)"/>
+            <polygon class="hs-color" points="720,606 880,606 960,700 640,700" fill="url(#gSpillBlue)"/>
+            <path class="hs-frame" d="M700 606 V400 A100 100 0 0 1 900 400 V606 Z" fill="#07090f" stroke="rgba(232,237,245,0.22)" stroke-width="2"/>
+            <path class="hs-mono" d="M720 606 V400 A80 80 0 0 1 880 400 V606 Z" fill="url(#gPortalMono)"/>
+            <path class="hs-color" d="M720 606 V400 A80 80 0 0 1 880 400 V606 Z" fill="url(#gPortalColor)"/>
+            <path class="hs-halo" d="M700 606 V400 A100 100 0 0 1 900 400 V606" fill="none" stroke-width="3"/>
+            <text class="hs-label" x="800" y="290" text-anchor="middle" font-size="14">FUTURE · 2046</text>
+          </g>
+
+          <!-- ===== HOTSPOT: PAST (door in the left wall) ===== -->
+          <g class="hs hs-past" id="hs-past" data-zone="past" role="button" tabindex="0" aria-label="Past, 2007 to 2025. The Historical Archive. Press Enter to explore.">
+            <polygon class="hs-mono" points="160,806 342.9,698.6 514.3,698.6 400,806" fill="url(#gSpillMono)"/>
+            <polygon class="hs-color" points="160,806 342.9,698.6 514.3,698.6 400,806" fill="url(#gSpillGold)"/>
+            <polygon class="hs-frame" points="152,270 350,315 350,696 152,811" fill="#07080c" stroke="rgba(232,237,245,0.22)" stroke-width="2"/>
+            <polygon class="hs-mono" points="160,286 342.9,327.1 342.9,698.6 160,806" fill="url(#gDoorMono)"/>
+            <polygon class="hs-color" points="160,286 342.9,327.1 342.9,698.6 160,806" fill="url(#gDoorGold)"/>
+            <g stroke="rgba(5,7,13,0.55)" stroke-width="2">
+              <line x1="220.4" y1="299.6" x2="220.4" y2="770.6"/><line x1="280.7" y1="313.1" x2="280.7" y2="735.1"/>
+            </g>
+            <polygon class="hs-halo" points="152,270 350,315 350,696 152,811" fill="none" stroke-width="3"/>
+            <text class="hs-label" transform="translate(158 248) skewY(12.7) scale(0.8 1)" font-size="22"><tspan x="0" y="0">PAST</tspan><tspan class="hs-label-small" x="0" y="20" font-size="12">2007–2025</tspan></text>
+          </g>
+
+          <!-- ===== HOTSPOT: PRESENT (door in the right wall) ===== -->
+          <g class="hs hs-present" id="hs-present" data-zone="present" role="button" tabindex="0" aria-label="Present, 2026. The Innovation Center. Press Enter to explore.">
+            <polygon class="hs-mono" points="1440,806 1257.1,698.6 1085.7,698.6 1200,806" fill="url(#gSpillMono)"/>
+            <polygon class="hs-color" points="1440,806 1257.1,698.6 1085.7,698.6 1200,806" fill="url(#gSpillCyan)"/>
+            <polygon class="hs-frame" points="1448,270 1250,315 1250,696 1448,811" fill="#07080c" stroke="rgba(232,237,245,0.22)" stroke-width="2"/>
+            <polygon class="hs-mono" points="1440,286 1257.1,327.1 1257.1,698.6 1440,806" fill="url(#gDoorMono)"/>
+            <polygon class="hs-color" points="1440,286 1257.1,327.1 1257.1,698.6 1440,806" fill="url(#gDoorCyan)"/>
+            <g stroke="rgba(5,7,13,0.55)" stroke-width="2">
+              <line x1="1379.6" y1="299.6" x2="1379.6" y2="770.6"/><line x1="1319.3" y1="313.1" x2="1319.3" y2="735.1"/>
+            </g>
+            <polygon class="hs-halo" points="1448,270 1250,315 1250,696 1448,811" fill="none" stroke-width="3"/>
+            <text class="hs-label" transform="translate(1442 248) skewY(-12.7) scale(0.8 1)" text-anchor="end" font-size="22"><tspan x="0" y="0">PRESENT</tspan><tspan class="hs-label-small" x="0" y="20" font-size="12">2026</tspan></text>
+          </g>
+
+          <!-- ===== HOTSPOT: INNOVATION BRIDGE (central installation) ===== -->
+          <g class="hs hs-bridge" id="hs-bridge" data-zone="bridge" role="button" tabindex="0" aria-label="The Innovation Bridge. Press Enter to start the guided tour.">
+            <rect x="620" y="470" width="360" height="360" fill="transparent"/>
+            <ellipse cx="800" cy="776" rx="300" ry="62" fill="url(#gSpillMono)" class="hs-mono"/>
+            <ellipse cx="800" cy="776" rx="300" ry="62" fill="url(#gSpillGold)" class="hs-color"/>
+            <ellipse cx="800" cy="772" rx="212" ry="44" fill="#0c0f16" stroke="rgba(232,237,245,0.18)" stroke-width="2" class="hs-frame"/>
+            <ellipse cx="800" cy="766" rx="190" ry="37" fill="#161a24"/>
+            <rect class="hs-mono" x="795" y="470" width="10" height="296" fill="url(#gBeamMono)"/>
+            <rect class="hs-color" x="795" y="470" width="10" height="296" fill="url(#gBeamColor)"/>
+            <!-- three rings: Past (gold), Present (cyan), Future (violet) -->
+            <ellipse class="hs-mono" cx="800" cy="690" rx="150" ry="30" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="2"/>
+            <ellipse class="hs-color" cx="800" cy="690" rx="150" ry="30" fill="none" stroke="#C9A55C" stroke-width="2.5"/>
+            <ellipse class="hs-mono" cx="800" cy="600" rx="115" ry="23" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="2"/>
+            <ellipse class="hs-color" cx="800" cy="600" rx="115" ry="23" fill="none" stroke="#4FD1E8" stroke-width="2.5"/>
+            <ellipse class="hs-mono" cx="800" cy="515" rx="80" ry="16" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="2"/>
+            <ellipse class="hs-color" cx="800" cy="515" rx="80" ry="16" fill="none" stroke="#8D7BFF" stroke-width="2.5"/>
+            <!-- slowly moving light on each ring -->
+            <ellipse class="ring-dash" cx="800" cy="690" rx="150" ry="30" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="2" stroke-dasharray="3 14"/>
+            <ellipse class="ring-dash" cx="800" cy="600" rx="115" ry="23" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="2" stroke-dasharray="3 14"/>
+            <ellipse class="ring-dash" cx="800" cy="515" rx="80" ry="16" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="2" stroke-dasharray="3 14"/>
+            <circle class="hs-mono" cx="950" cy="690" r="5" fill="#fff"/><circle class="hs-color" cx="950" cy="690" r="6" fill="#E9C77B"/>
+            <circle class="hs-mono" cx="915" cy="600" r="5" fill="#fff"/><circle class="hs-color" cx="915" cy="600" r="6" fill="#6FE3F5"/>
+            <circle class="hs-mono" cx="880" cy="515" r="5" fill="#fff"/><circle class="hs-color" cx="880" cy="515" r="6" fill="#A99BFF"/>
+            <ellipse class="hs-halo" cx="800" cy="772" rx="212" ry="44" fill="none" stroke-width="3"/>
+            <text class="hs-label" x="800" y="842" text-anchor="middle" font-size="14">INNOVATION BRIDGE</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="hall-vignette" aria-hidden="true"></div>
+
+      <!-- The museum name, hung from the ceiling -->
+      <div class="hall-sign">
+        <h1 class="hall-name">HUMANITY <span>2046</span></h1>
+        <p class="hall-sub">The Time Museum</p>
+      </div>
+
+      <p class="hall-hint" id="hall-hint">
+        <span class="hint-mouse">Step inside. Hover over a doorway to discover it, then click to enter.</span>
+        <span class="hint-touch">Step inside. Swipe to look around, tap a doorway to discover it.</span>
+      </p>
+
+      <!-- Information label: appears when a zone is hovered, focused or tapped -->
+      <aside class="hall-panel" id="hall-panel" aria-live="polite">
+        <div class="hp-head">
+          <p class="hp-period" id="hp-period"></p>
+          <h2 class="hp-title" id="hp-title"></h2>
+          <p class="hp-challenge" id="hp-challenge"></p>
+        </div>
+        <p class="hp-text" id="hp-text"></p>
+        <button type="button" class="btn btn-zone" id="hp-btn">Explore this exhibition <span aria-hidden="true">→</span></button>
+      </aside>
+    </section>
+
+
+    <!-- =============================================================
+         2. ROOM 1 — PAST: THE HISTORICAL ARCHIVE
+         ============================================================= -->
+    <section class="room room-past" id="room-past" data-index="0" aria-labelledby="past-title">
+      <div class="arch" aria-hidden="true">
+        <div class="arch-back"></div><div class="arch-ceiling"></div>
+        <div class="arch-wall-l"></div><div class="arch-wall-r"></div>
+        <div class="arch-floor"></div><div class="arch-lines"></div><div class="arch-glow"></div>
+      </div>
+      <div class="room-scroll">
+        <div class="room-inner">
+          <header class="signage">
+            <p class="eyebrow">Room 01 · 2007 — 2025</p>
+            <h2 class="room-title" id="past-title">Echoes of Human Innovation</h2>
+            <p class="signage-sub">A journey through the technologies that transformed everyday life.</p>
+            <p class="proto-note">Explore four permanent collections. Each object tells a story about how people changed the way they compute, communicate and understand the world.</p>
+          </header>
+
+          <div class="history-intro">
+            <span class="history-index">THE HUMAN STORY / 01</span>
+            <h3>Every invention changes what comes next.</h3>
+            <p>From the first personal computers to a world connected by invisible networks, technology is also a history of human imagination.</p>
+          </div>
+
+          <div class="history-grid">
+            <article class="history-card history-computing">
+              <div class="history-art art-computing" role="img" aria-label="Illustration of a vintage computer evolving into a modern computer">
+                <span class="art-orbit"></span><span class="art-device old-device"></span><span class="art-device new-device"></span>
+                <span class="art-caption">1970s → TODAY</span>
+              </div>
+              <div class="history-copy">
+                <p class="eyebrow">COLLECTION 01 · COMPUTING</p>
+                <h3>The Evolution of Technology</h3>
+                <p>From room-sized machines and early personal computers to portable devices and intelligent systems. Discover how computing became part of daily life.</p>
+                <button class="history-toggle" type="button" aria-expanded="false">Explore the collection <span>＋</span></button>
+                <div class="history-detail"><p><strong>Look closer:</strong> interfaces became more visual, storage became smaller, and computing moved from specialist rooms into our pockets.</p><div class="mini-timeline"><span>1970s · Mainframes</span><span>1980s · Personal computers</span><span>2000s · Mobile era</span><span>2020s · AI everywhere</span></div></div>
+              </div>
+            </article>
+
+            <article class="history-card history-communication">
+              <div class="history-art art-communication" role="img" aria-label="Illustration of communication from letters to digital networks">
+                <span class="signal signal-one"></span><span class="signal signal-two"></span><span class="signal signal-three"></span>
+                <span class="art-caption">DISTANCE → CONNECTION</span>
+              </div>
+              <div class="history-copy">
+                <p class="eyebrow">COLLECTION 02 · CONNECTION</p>
+                <h3>The Communication Revolution</h3>
+                <p>Letters, telephone calls, email and instant messaging: each new medium changed how quickly ideas travel and how people stay connected.</p>
+                <button class="history-toggle" type="button" aria-expanded="false">Explore the collection <span>＋</span></button>
+                <div class="history-detail"><p><strong>Look closer:</strong> communication shifted from one-to-one messages to global communities, live collaboration and instant sharing.</p><div class="mini-timeline"><span>1840s · Telegraph</span><span>1870s · Telephone</span><span>1990s · Web & email</span><span>2010s · Social networks</span></div></div>
+              </div>
+            </article>
+
+            <article class="history-card history-planet">
+              <div class="history-art art-planet" role="img" aria-label="Abstract planet Earth surrounded by green energy rings">
+                <span class="planet-globe"></span><span class="planet-ring"></span><span class="planet-star"></span>
+                <span class="art-caption">HUMANITY / EARTH</span>
+              </div>
+              <div class="history-copy">
+                <p class="eyebrow">COLLECTION 03 · OUR PLANET</p>
+                <h3>Humanity and the Planet</h3>
+                <p>Technology has transformed how we use energy, grow food and observe our environment — while raising new questions about responsibility.</p>
+                <button class="history-toggle" type="button" aria-expanded="false">Explore the collection <span>＋</span></button>
+                <div class="history-detail"><p><strong>Look closer:</strong> satellites, sensors and data help us monitor ecosystems, understand environmental change and develop cleaner solutions.</p><div class="mini-timeline"><span>1960s · Earth observation</span><span>1990s · Climate data</span><span>2010s · Renewable growth</span><span>Today · Smart monitoring</span></div></div>
+              </div>
+            </article>
+
+            <article class="history-card history-memory">
+              <div class="history-art art-memory" role="img" aria-label="Glowing digital archive timeline">
+                <span class="memory-line"></span><span class="memory-node node-a"></span><span class="memory-node node-b"></span><span class="memory-node node-c"></span><span class="memory-node node-d"></span>
+                <span class="art-caption">2007 — 2025</span>
+              </div>
+              <div class="history-copy">
+                <p class="eyebrow">COLLECTION 04 · ARCHIVES</p>
+                <h3>The Digital Memory</h3>
+                <p>A living timeline of the digital age: the devices, platforms and ideas that marked the years from 2007 to 2025.</p>
+                <button class="history-toggle" type="button" aria-expanded="false">Explore the collection <span>＋</span></button>
+                <div class="history-detail"><p><strong>Look closer:</strong> select a milestone and ask what it changed in education, work, culture or the way we share knowledge.</p><div class="mini-timeline"><span>2007 · Smartphone era</span><span>2012 · Cloud services</span><span>2020 · Remote life</span><span>2025 · Generative AI</span></div></div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="station" data-station="0" aria-label="Innovation Bridge, station 1 of 3. Start the guided tour.">
+        <span class="station-beam" aria-hidden="true"></span><span class="station-label">Bridge · Station 1</span>
+      </button>
+    </section>
+
+    <!-- ROOM 3 — FUTURE: preserved as supplied -->
+    <section class="room room-present" id="room-present" data-index="1" aria-labelledby="present-title">
+      <div class="arch" aria-hidden="true">
+        <div class="arch-back"></div><div class="arch-ceiling"></div>
+        <div class="arch-wall-l"></div><div class="arch-wall-r"></div>
+        <div class="arch-floor"></div><div class="arch-lines"></div><div class="arch-glow"></div>
+      </div>
+      <div class="room-scroll">
+        <div class="room-inner">
+          <header class="signage">
+            <p class="eyebrow">Room 02 · THE WORLD IN 2026</p>
+            <h2 class="room-title" id="present-title">A Year That Moves Humanity</h2>
+            <p class="signage-sub">Four international gatherings that put the future of our planet, intelligence, robotics and space in focus.</p>
+            <p class="proto-note">A curated selection of real events held in 2026. Open an exhibition to discover its central questions and official source.</p>
+          </header>
+
+          <div class="present-feature">
+            <span class="present-feature-kicker">THE WORLD / 2026</span>
+            <p>Ideas become action when the world meets.</p>
+            <span class="present-feature-line"></span>
+          </div>
+
+          <div class="event-grid">
+            <article class="event-card event-ai">
+              <div class="event-visual">
+                <div class="event-visual-label">01 / INTELLIGENCE</div><div class="ai-orb"><span></span></div>
+                <span class="event-city">GENEVA · SWITZERLAND</span>
+              </div>
+              <div class="event-copy">
+                <p class="eyebrow">7 — 10 JULY 2026 · ITU</p>
+                <h3>AI for Good Global Summit</h3>
+                <p>Global leaders, researchers and innovators explored how artificial intelligence can serve humanity, from practical solutions to governance and standards.</p>
+                <div class="event-tags"><span>Artificial intelligence</span><span>Global cooperation</span></div>
+                <a class="event-source" href="https://aiforgood.itu.int/summit26/" target="_blank" rel="noopener">Explore official event ↗</a>
+              </div>
+            </article>
+
+            <article class="event-card event-robotics">
+              <div class="event-visual">
+                <div class="event-visual-label">02 / ROBOTICS</div><div class="robot-grid"><span></span><span></span><span></span></div>
+                <span class="event-city">VIENNA · AUSTRIA</span>
+              </div>
+              <div class="event-copy">
+                <p class="eyebrow">1 — 5 JUNE 2026 · IEEE</p>
+                <h3>IEEE ICRA 2026</h3>
+                <p>The leading robotics and automation conference brought researchers and industry together around robot learning, autonomous systems, medical robotics and more.</p>
+                <div class="event-tags"><span>Robotics</span><span>Automation</span></div>
+                <a class="event-source" href="https://2026.ieee-icra.org/about/" target="_blank" rel="noopener">Explore official event ↗</a>
+              </div>
+            </article>
+
+            <article class="event-card event-climate">
+              <div class="event-visual">
+                <div class="event-visual-label">03 / PLANET</div><div class="climate-earth"><span></span></div>
+                <span class="event-city">ANTALYA · TÜRKİYE</span>
+              </div>
+              <div class="event-copy">
+                <p class="eyebrow">9 — 20 NOVEMBER 2026 · UNFCCC</p>
+                <h3>United Nations COP31</h3>
+                <p>The UN climate conference brought countries and observers together to advance climate action, energy transition and practical implementation of commitments.</p>
+                <div class="event-tags"><span>Climate action</span><span>Energy transition</span></div>
+                <a class="event-source" href="https://unfccc.int/cop31" target="_blank" rel="noopener">Explore official event ↗</a>
+              </div>
+            </article>
+
+            <article class="event-card event-space">
+              <div class="event-visual">
+                <div class="event-visual-label">04 / BEYOND EARTH</div><div class="space-scene"><span class="space-planet"></span><i></i><b></b></div>
+                <span class="event-city">ANTALYA · TÜRKİYE</span>
+              </div>
+              <div class="event-copy">
+                <p class="eyebrow">5 — 9 OCTOBER 2026 · IAF</p>
+                <h3>International Astronautical Congress</h3>
+                <p>The global space community met to exchange developments across space science, exploration, industry and the technologies shaping humanity’s future beyond Earth.</p>
+                <div class="event-tags"><span>Space exploration</span><span>Science</span></div>
+                <a class="event-source" href="https://www.iac2026.org/iac-2026" target="_blank" rel="noopener">Explore official event ↗</a>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="station" data-station="1" aria-label="Innovation Bridge, station 2 of 3. Start the guided tour.">
+        <span class="station-beam" aria-hidden="true"></span><span class="station-label">Bridge · Station 2</span>
+      </button>
+    </section>
+
+    <section class="room room-future" id="room-future" data-index="2" aria-labelledby="future-title">
+      <div class="arch" aria-hidden="true">
+        <div class="arch-back"></div><div class="arch-ceiling"></div>
+        <div class="arch-wall-l"></div><div class="arch-wall-r"></div>
+        <div class="arch-floor"></div><div class="arch-lines"></div><div class="arch-glow"></div>
+      </div>
+
+      <div class="room-scroll">
+        <div class="room-inner">
+          <header class="signage">
+            <p class="eyebrow">Room 03 &nbsp;·&nbsp; 2046</p>
+            <h2 class="room-title" id="future-title">Humanity, 2046</h2>
+            <p class="signage-sub">Four imagined exhibition areas. Creative scenarios, not predictions.</p>
+          </header>
+
+          <!-- Three light pillars: hover, focus or tap to open one -->
+          <div class="pillars">
+
+            <article class="pillar" id="pillar-1">
+              <button type="button" class="pillar-btn" aria-expanded="false" aria-controls="pillar-1-more">
+                <span class="pillar-num">01</span>
+                <span class="pillar-title">Intelligence of Tomorrow</span>
+              </button>
+              <div class="pillar-more" id="pillar-1-more">
+                <ul class="zone-themes">
+                  <li>Artificial intelligence</li>
+                  <li>Human–machine collaboration</li>
+                  <li>Future education and research</li>
+                </ul>
+                <p class="scenario"><span class="tag tag-blue">Scenario</span> A learning companion that adapts to each student, while teachers keep the human lead.</p>
+              </div>
+            </article>
+
+            <article class="pillar" id="pillar-2">
+              <button type="button" class="pillar-btn" aria-expanded="false" aria-controls="pillar-2-more">
+                <span class="pillar-num">02</span>
+                <span class="pillar-title">A Planet Reimagined</span>
+              </button>
+              <div class="pillar-more" id="pillar-2-more">
+                <ul class="zone-themes">
+                  <li>Environmental technologies</li>
+                  <li>Sustainable digital systems</li>
+                  <li>Smart cities and resource management</li>
+                </ul>
+                <p class="scenario"><span class="tag tag-blue">Scenario</span> Cities that balance energy, water and transport in real time, with open data that citizens can read.</p>
+              </div>
+            </article>
+
+            <article class="pillar" id="pillar-3">
+              <button type="button" class="pillar-btn" aria-expanded="false" aria-controls="pillar-3-more">
+                <span class="pillar-num">03</span>
+                <span class="pillar-title">Human Life 2046</span>
+              </button>
+              <div class="pillar-more" id="pillar-3-more">
+                <ul class="zone-themes">
+                  <li>Healthcare technologies</li>
+                  <li>Future communication</li>
+                  <li>Daily life and human interaction</li>
+                </ul>
+                <p class="scenario"><span class="tag tag-blue">Scenario</span> Care that starts at home, with prevention tools that people control and understand.</p>
+              </div>
+            </article>
+          </div>
+
+          <!-- Exhibition 04: the interactive platform -->
+          <article class="platform" aria-labelledby="platform-title">
+            <p class="eyebrow">04 &nbsp;·&nbsp; Interactive exhibition</p>
+            <h3 class="platform-title" id="platform-title">Your Future Starts Here</h3>
+            <p class="platform-lead">Imagine an invention or an idea for 2046 and add it to the gallery.</p>
+
+            <div class="idea-layout">
+              <form class="idea-form" id="idea-form" autocomplete="off">
+                <label for="idea-text">Your idea for 2046</label>
+                <textarea id="idea-text" rows="4" maxlength="160" placeholder="For example: a …"></textarea>
+                <div class="idea-row">
+                  <span class="muted small" id="idea-count">0 / 160</span>
+                  <button type="submit" class="btn btn-blue btn-small">Add to the gallery</button>
+                </div>
+                <p class="idea-privacy small"><strong>Privacy:</strong> ideas are saved only in your own browser (localStorage). They are not sent anywhere and other visitors cannot see them.</p>
+                <p class="idea-msg small" id="idea-msg" role="status"></p>
+              </form>
+
+              <div class="idea-gallery-wrap">
+                <h4 class="gallery-title">Future innovation gallery</h4>
+                <ul class="idea-gallery" id="idea-gallery"></ul>
+                <button type="button" class="link-btn small" id="idea-clear" hidden>Clear my ideas</button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <button type="button" class="station" data-station="2" aria-label="Innovation Bridge, station 3 of 3. Start the guided tour.">
+        <span class="station-beam" aria-hidden="true"></span>
+        <span class="station-label">Bridge · Station 3</span>
+      </button>
+    </section>
+
+  </main>
+
+
+  <!-- =================================================================
+       C. INNOVATION BRIDGE — guided tour panel (hidden until started)
+       ================================================================= -->
+  <aside class="tour" id="tour" hidden aria-label="Innovation Bridge guided tour">
+    <div class="tour-track" aria-hidden="true">
+      <span class="tour-dot" data-dot="0">Past</span>
+      <span class="tour-line"></span>
+      <span class="tour-dot" data-dot="1">Present</span>
+      <span class="tour-line"></span>
+      <span class="tour-dot" data-dot="2">Future</span>
+    </div>
+    <p class="tour-kicker" id="tour-kicker"></p>
+    <h3 class="tour-title" id="tour-title"></h3>
+    <p class="tour-text" id="tour-text"></p>
+    <p class="tour-label">Illustrative example · not an official historical link</p>
+    <div class="tour-actions">
+      <button type="button" class="btn btn-ghost btn-small" id="tour-back">← Back</button>
+      <button type="button" class="btn btn-gold btn-small" id="tour-next">Next station →</button>
+      <button type="button" class="link-btn small" id="tour-exit">Exit tour</button>
+    </div>
+  </aside>
+
+
+  <!-- =================================================================
+       D. THE VEIL — a coloured light that fades in and out during
+       a transition, so each room change feels like walking through a door
+       ================================================================= -->
+  <div class="veil" id="veil" data-tone="dark" aria-hidden="true"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>

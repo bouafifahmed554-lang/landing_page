@@ -1,0 +1,1327 @@
+/* =====================================================================
+   HUMANITY 2046 — THE TIME MUSEUM — style.css
+   ---------------------------------------------------------------------
+   This file decides how the museum LOOKS.
+
+   Table of contents
+     1. Design tokens (colors, fonts) — change the look HERE
+     2. Base styles and reusable pieces (buttons, tags, pills)
+     3. Top bar, navigation, progress rail, side arrows
+     4. The main hall (entrance): sign, hotspots, information label
+     5. Rooms: shared architecture (walls, ceiling, floor, light)
+     6. Room 1 — Past (archive)
+     7. Room 2 — Present (innovation center, penguin pavilion)
+     8. Room 3 — Future (light pillars, interactive platform)
+     9. Innovation Bridge (stations and guided tour)
+    10. Transitions (veil, camera push-in) and animations
+    11. Responsive rules
+    12. Reduced motion
+   ===================================================================== */
+
+
+/* ---------------------------------------------------------------------
+   1. DESIGN TOKENS
+   --------------------------------------------------------------------- */
+:root {
+  --bg: #05070D;
+  --navy: #0B1430;
+  --text: #E8EDF5;
+  --muted: #8A94A8;
+  --cyan: #4FD1E8;
+  --blue: #3B6CFF;
+  --blue-soft: #8FA8FF;
+  --violet: #8D7BFF;
+  --silver: #C9D3E0;
+  --gold: #C9A55C;
+  --gold-soft: #E4CB93;
+  --line: rgba(232, 237, 245, 0.12);
+
+  --font-serif: Georgia, "Palatino Linotype", "Times New Roman", serif;
+  --font-sans: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --font-mono: Consolas, "SFMono-Regular", Menlo, "Courier New", monospace;
+
+  --header-h: 64px;
+  --ease: cubic-bezier(0.77, 0, 0.18, 1);
+}
+
+
+/* ---------------------------------------------------------------------
+   2. BASE STYLES AND REUSABLE PIECES
+   --------------------------------------------------------------------- */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  line-height: 1.6;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, p, ul, dl, dd, pre { margin: 0; }
+ul { padding: 0; list-style: none; }
+button { font-family: inherit; }
+[hidden] { display: none !important; }
+
+:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+.skip-link {
+  position: fixed; top: -60px; left: 12px; z-index: 200;
+  background: var(--gold); color: var(--bg);
+  padding: 8px 14px; border-radius: 6px; text-decoration: none; font-weight: 600;
+}
+.skip-link:focus { top: 12px; }
+.noscript { padding: 40px; text-align: center; }
+
+.muted { color: var(--muted); }
+.small { font-size: 0.85rem; }
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--accent, var(--gold));
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 12px 26px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-size: 0.92rem; font-weight: 600; letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease, color 0.25s ease;
+}
+.btn:hover:not(:disabled) { transform: translateY(-2px); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-small { padding: 9px 20px; font-size: 0.85rem; }
+.btn-gold { background: var(--gold); color: var(--bg); }
+.btn-gold:hover { box-shadow: 0 8px 28px rgba(201, 165, 92, 0.35); }
+.btn-cyan { background: var(--cyan); color: var(--bg); }
+.btn-ice { background: #9FE8F5; color: var(--bg); padding: 13px 30px; }
+.btn-ice:hover { box-shadow: 0 10px 34px rgba(159, 232, 245, 0.35); }
+.btn-blue { background: var(--blue); color: #fff; }
+.btn-blue:hover { box-shadow: 0 8px 28px rgba(59, 108, 255, 0.4); }
+.btn-ghost { background: transparent; color: var(--text); border-color: var(--line); }
+.btn-ghost:hover:not(:disabled) { border-color: var(--gold); color: var(--gold-soft); }
+.btn-zone { background: var(--zone, var(--gold)); color: var(--bg); white-space: nowrap; }
+
+.link-btn {
+  background: none; border: 0; padding: 4px 0;
+  color: var(--muted); text-decoration: underline; cursor: pointer;
+}
+.link-btn:hover { color: var(--text); }
+
+/* Tags and pills */
+.tag {
+  display: inline-block; padding: 2px 9px;
+  border: 1px solid var(--gold); border-radius: 4px;
+  font-family: var(--font-mono); font-size: 0.68rem;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--gold-soft); vertical-align: middle;
+}
+.tag-sample { border-style: dashed; }
+.tag-blue { border-color: var(--blue-soft); color: var(--blue-soft); }
+
+.pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 4px 12px; border-radius: 999px;
+  border: 1px solid var(--line);
+  font-family: var(--font-mono); font-size: 0.72rem;
+  letter-spacing: 0.12em; text-transform: uppercase;
+}
+.pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.pill-soon { color: var(--muted); }
+.pill-progress { color: var(--blue-soft); border-color: rgba(143, 168, 255, 0.4); }
+.pill-live { color: var(--cyan); border-color: rgba(79, 209, 232, 0.5); }
+
+.dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.dot-soon { background: var(--muted); }
+.dot-progress { background: var(--blue); }
+.dot-live { background: var(--cyan); box-shadow: 0 0 10px var(--cyan); }
+
+.proto-note {
+  max-width: 60ch; margin-top: 16px; padding-left: 14px;
+  border-left: 2px solid var(--accent, var(--gold));
+  color: var(--muted); font-size: 0.85rem;
+}
+
+
+/* ---------------------------------------------------------------------
+   3. TOP BAR, NAVIGATION, PROGRESS RAIL, SIDE ARROWS
+   --------------------------------------------------------------------- */
+.topbar {
+  position: fixed; top: 0; left: 0; right: 0;
+  height: var(--header-h); z-index: 50;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 clamp(16px, 3vw, 36px);
+  background: rgba(5, 7, 13, 0.82);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+  transition: background 0.6s ease, border-color 0.6s ease;
+}
+/* In the main hall the bar almost disappears: minimal navigation */
+body[data-view="hall"] .topbar {
+  background: linear-gradient(rgba(3, 4, 9, 0.85), rgba(3, 4, 9, 0));
+  border-bottom-color: transparent;
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+
+.brand {
+  display: flex; align-items: center; gap: 12px;
+  background: none; border: 0; color: var(--text); cursor: pointer; padding: 6px 0;
+}
+.brand-mark { width: 12px; height: 12px; background: var(--gold); transform: rotate(45deg); }
+.brand-text { font-size: 0.92rem; font-weight: 300; letter-spacing: 0.24em; }
+.brand-text b { font-weight: 700; color: var(--gold); }
+
+.topbar-right { display: flex; align-items: center; gap: 12px; }
+
+.entrance-btn {
+  padding: 8px 16px;
+  border: 1px solid var(--line); border-radius: 999px;
+  background: transparent; color: var(--text);
+  font-size: 0.78rem; letter-spacing: 0.1em; cursor: pointer;
+  transition: border-color 0.25s ease, color 0.25s ease;
+}
+.entrance-btn:hover { border-color: var(--gold); color: var(--gold-soft); }
+body[data-view="hall"] .entrance-btn { display: none; }
+
+.bridge-btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 8px 18px;
+  border: 1px solid rgba(201, 165, 92, 0.5); border-radius: 999px;
+  background: transparent; color: var(--gold-soft);
+  font-size: 0.8rem; letter-spacing: 0.14em; text-transform: uppercase;
+  cursor: pointer; transition: background 0.25s ease, color 0.25s ease;
+}
+.bridge-btn:hover { background: var(--gold); color: var(--bg); }
+
+.world-nav {
+  position: fixed; top: 9px; left: 50%; transform: translateX(-50%);
+  z-index: 51; display: flex; gap: 4px; padding: 4px;
+  border: 1px solid var(--line); border-radius: 999px;
+  background: rgba(11, 20, 48, 0.8);
+}
+.world-btn {
+  display: flex; flex-direction: column; align-items: center;
+  min-width: 104px; padding: 6px 18px;
+  border: 0; border-radius: 999px;
+  background: transparent; color: var(--muted);
+  line-height: 1.2; cursor: pointer;
+  transition: background 0.35s ease, color 0.35s ease;
+}
+.world-btn:hover { color: var(--text); }
+.world-btn[data-world="0"] { --btn-accent: var(--gold); }
+.world-btn[data-world="1"] { --btn-accent: var(--cyan); }
+.world-btn[data-world="2"] { --btn-accent: var(--blue-soft); }
+.world-btn.active { background: var(--btn-accent); color: var(--bg); }
+.wb-name { font-size: 0.82rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; }
+.wb-year { font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.08em; }
+
+.rail {
+  position: fixed; top: var(--header-h); left: 0; right: 0;
+  height: 2px; z-index: 50;
+  background: linear-gradient(90deg, var(--gold), var(--cyan), var(--blue));
+}
+.rail-cover {
+  position: absolute; top: 0; right: 0; bottom: 0; width: 100%;
+  background: #0A0F1E; transition: width 0.9s var(--ease);
+}
+
+.edge-btn {
+  position: fixed; top: 50%; transform: translateY(-50%);
+  z-index: 40; display: flex; align-items: center; gap: 8px;
+  height: 46px; padding: 0 14px;
+  border: 1px solid var(--line); border-radius: 999px;
+  background: rgba(5, 7, 13, 0.6); color: var(--text);
+  font-size: 1.5rem; line-height: 1; cursor: pointer;
+  transition: border-color 0.25s ease, background 0.25s ease, opacity 0.3s ease;
+}
+.edge-btn:hover { border-color: var(--gold); background: rgba(5, 7, 13, 0.9); }
+.edge-prev { left: 12px; }
+.edge-next { right: 12px; }
+.edge-btn.is-hidden { opacity: 0; pointer-events: none; }
+.edge-label { display: none; font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase; }
+
+
+/* ---------------------------------------------------------------------
+   4. THE MAIN HALL (entrance)
+   --------------------------------------------------------------------- */
+.museum { position: fixed; top: 0; left: 0; right: 0; bottom: 0; }
+
+.hall {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  z-index: 1; overflow: hidden; background: #030409;
+}
+.hall.is-away { display: none; }
+
+/* The scrolling frame (only scrolls sideways on tall, narrow screens) */
+.hall-scroll {
+  position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+  overflow-x: hidden; overflow-y: hidden;
+  will-change: transform;
+}
+.hall-svg { display: block; width: 100%; height: 100%; animation: lights-on 2.2s ease-out; }
+
+.hall-vignette {
+  position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 48%, rgba(0,0,0,0) 48%, rgba(0,0,0,0.7) 100%);
+}
+
+/* The museum name, hung from the ceiling */
+.hall-sign {
+  position: absolute; left: 0; right: 0;
+  top: calc(var(--header-h) + 3.2vh);
+  text-align: center; pointer-events: none;
+}
+.hall-name {
+  font-weight: 200;
+  font-size: clamp(1.7rem, 5vw, 4rem);
+  letter-spacing: 0.3em; text-indent: 0.3em;
+  line-height: 1.1;
+  text-shadow: 0 0 40px rgba(220, 230, 255, 0.35);
+}
+.hall-name span {
+  font-weight: 600;
+  background: linear-gradient(120deg, var(--gold), #F2E2B8 50%, var(--gold));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.hall-sub {
+  margin-top: 6px;
+  font-family: var(--font-mono); font-size: 0.7rem;
+  letter-spacing: 0.5em; text-indent: 0.5em;
+  text-transform: uppercase; color: var(--muted);
+}
+
+.hall-hint {
+  position: absolute; left: 0; right: 0;
+  bottom: clamp(20px, 5vh, 46px);
+  padding: 0 20px; text-align: center;
+  font-size: 0.85rem; letter-spacing: 0.06em; color: var(--muted);
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+.hall-hint.quiet { opacity: 0; }
+.hint-touch { display: none; }
+
+/* --- Hotspots: grey first, coloured when active --- */
+.hs { cursor: pointer; outline: none; }
+.hs-past    { --zone-color: #C9A55C; }
+.hs-present { --zone-color: #4FD1E8; }
+.hs-future  { --zone-color: #8FA8FF; }
+.hs-bridge  { --zone-color: #C9A55C; }
+
+.hs .hs-mono  { opacity: 1; transition: opacity 0.7s ease; }
+.hs .hs-color { opacity: 0; transition: opacity 0.7s ease; }
+.hs.is-active .hs-mono  { opacity: 0; }
+.hs.is-active .hs-color { opacity: 1; }
+.hs .hs-frame { transition: stroke 0.5s ease; }
+.hs.is-active .hs-frame { stroke: var(--zone-color); }
+.hs .hs-halo { stroke: var(--zone-color); opacity: 0; }
+.hs.is-active .hs-halo { animation: halo 2.6s ease-in-out infinite; }
+.hs:focus-visible .hs-frame { stroke: var(--cyan); stroke-width: 4; }
+
+.hs-label {
+  fill: rgba(232, 237, 245, 0.5);
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-weight: 600; letter-spacing: 0.28em;
+  transition: fill 0.5s ease;
+  pointer-events: none;
+}
+.hs-label-small { font-family: Consolas, "Courier New", monospace; font-weight: 400; letter-spacing: 0.2em; }
+.hs.is-active .hs-label { fill: var(--zone-color); }
+
+.ring-dash { animation: ring-move 40s linear infinite; pointer-events: none; }
+
+/* --- Information label (a museum label, docked at the bottom) --- */
+.hall-panel {
+  position: absolute; left: 50%;
+  bottom: clamp(16px, 4vh, 40px);
+  width: min(1000px, calc(100% - 32px));
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.5fr) auto;
+  gap: 10px 30px; align-items: center;
+  padding: 18px 26px;
+  background: linear-gradient(160deg, rgba(14, 18, 28, 0.9), rgba(6, 8, 13, 0.92));
+  border: 1px solid rgba(232, 237, 245, 0.14);
+  border-top: 2px solid var(--zone, var(--gold));
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  opacity: 0; visibility: hidden;
+  transform: translate(-50%, 18px);
+  transition: opacity 0.4s ease, transform 0.5s var(--ease), visibility 0s linear 0.4s;
+}
+.hall-panel.visible {
+  opacity: 1; visibility: visible; transform: translate(-50%, 0);
+  transition: opacity 0.4s ease, transform 0.5s var(--ease), visibility 0s;
+}
+.hall-panel[data-zone="past"]    { --zone: var(--gold); }
+.hall-panel[data-zone="present"] { --zone: var(--cyan); }
+.hall-panel[data-zone="future"]  { --zone: var(--blue-soft); }
+.hall-panel[data-zone="bridge"]  { --zone: var(--gold); }
+
+.hp-period { font-family: var(--font-mono); font-size: 0.74rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--zone, var(--gold)); }
+.hp-title { font-size: clamp(1.15rem, 2.2vw, 1.5rem); font-weight: 600; line-height: 1.25; margin: 2px 0; }
+.hp-challenge { font-size: 0.85rem; color: var(--silver); }
+.hp-challenge strong { color: var(--text); font-weight: 600; }
+.hp-text { color: #C5CDDC; font-size: 0.92rem; }
+
+
+/* ---------------------------------------------------------------------
+   5. ROOMS: SHARED ARCHITECTURE
+   Every room is drawn with the same "box in perspective" trick:
+   a back wall, a ceiling, a floor and two side walls, each one a
+   shape cut with clip-path. Each room colors them differently.
+   --------------------------------------------------------------------- */
+.room {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  display: none; z-index: 1; overflow: hidden;
+  background: var(--bg);
+}
+.room.is-current { display: block; }
+
+.arch { position: absolute; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none; overflow: hidden; }
+.arch > div { position: absolute; top: 0; left: 0; right: 0; bottom: 0; }
+
+.arch-back {
+  clip-path: polygon(12% 10%, 88% 10%, 88% 72%, 12% 72%);
+  background: var(--back);
+}
+.arch-ceiling {
+  clip-path: polygon(0 0, 100% 0, 88% 10%, 12% 10%);
+  background:
+    linear-gradient(transparent calc(3% - 1px), var(--rib) 3%, transparent calc(3% + 1px)),
+    linear-gradient(transparent calc(6% - 1px), var(--rib) 6%, transparent calc(6% + 1px)),
+    linear-gradient(transparent calc(8% - 1px), var(--rib) 8%, transparent calc(8% + 1px)),
+    linear-gradient(transparent calc(9.2% - 1px), var(--rib) 9.2%, transparent calc(9.2% + 1px)),
+    var(--ceil);
+}
+.arch-wall-l {
+  clip-path: polygon(0 0, 12% 10%, 12% 72%, 0 100%);
+  background:
+    linear-gradient(90deg, transparent calc(2% - 1px), var(--rib) 2%, transparent calc(2% + 1px)),
+    linear-gradient(90deg, transparent calc(5.5% - 1px), var(--rib) 5.5%, transparent calc(5.5% + 1px)),
+    linear-gradient(90deg, transparent calc(8.2% - 1px), var(--rib) 8.2%, transparent calc(8.2% + 1px)),
+    linear-gradient(90deg, transparent calc(10.3% - 1px), var(--rib) 10.3%, transparent calc(10.3% + 1px)),
+    var(--wall-l);
+}
+.arch-wall-r {
+  clip-path: polygon(100% 0, 88% 10%, 88% 72%, 100% 100%);
+  background:
+    linear-gradient(90deg, transparent calc(98% - 1px), var(--rib) 98%, transparent calc(98% + 1px)),
+    linear-gradient(90deg, transparent calc(94.5% - 1px), var(--rib) 94.5%, transparent calc(94.5% + 1px)),
+    linear-gradient(90deg, transparent calc(91.8% - 1px), var(--rib) 91.8%, transparent calc(91.8% + 1px)),
+    linear-gradient(90deg, transparent calc(89.7% - 1px), var(--rib) 89.7%, transparent calc(89.7% + 1px)),
+    var(--wall-r);
+}
+.arch-floor {
+  clip-path: polygon(0 100%, 100% 100%, 88% 72%, 12% 72%);
+  background:
+    linear-gradient(transparent calc(75% - 1px), var(--rib) 75%, transparent calc(75% + 1px)),
+    linear-gradient(transparent calc(78% - 1px), var(--rib) 78%, transparent calc(78% + 1px)),
+    linear-gradient(transparent calc(83% - 1px), var(--rib) 83%, transparent calc(83% + 1px)),
+    linear-gradient(transparent calc(91% - 1px), var(--rib) 91%, transparent calc(91% + 1px)),
+    var(--floor);
+}
+/* Lines fanning out from the vanishing point: they make walls, ceiling and floor converge */
+.arch-lines {
+  clip-path: polygon(evenodd,
+    0 0, 100% 0, 100% 100%, 0 100%, 0 0,
+    12% 10%, 12% 72%, 88% 72%, 88% 10%, 12% 10%);
+  background: repeating-conic-gradient(from 0deg at 50% 41%, var(--rib) 0deg 0.35deg, transparent 0.35deg 9deg);
+}
+.arch-glow { background: var(--glow); }
+
+/* The scrolling layer that holds the readable content */
+.room-scroll {
+  position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+  overflow-x: hidden; overflow-y: auto;
+  padding: calc(var(--header-h) + 30px) clamp(18px, 4vw, 64px) 150px;
+  scrollbar-width: thin; scrollbar-color: rgba(232, 237, 245, 0.2) transparent;
+}
+.room-inner { position: relative; max-width: 1180px; margin: 0 auto; min-height: 100%; }
+
+/* Room signage: small, like engraved lettering on a wall */
+.signage { max-width: 640px; }
+.room-title { font-size: clamp(1.9rem, 4.4vw, 3.3rem); line-height: 1.08; margin: 8px 0 10px; }
+.signage-sub { color: #C5CDDC; font-size: 0.95rem; }
+
+/* Docked placard (used for editions and bays) */
+.placard {
+  position: absolute;
+  top: calc(var(--header-h) + 26px);
+  right: clamp(12px, 3vw, 36px);
+  width: min(370px, calc(100% - 24px));
+  max-height: calc(100% - var(--header-h) - 60px);
+  overflow-y: auto;
+  z-index: 45;
+  padding: 26px 26px 22px;
+  background: rgba(8, 10, 16, 0.92);
+  border: 1px solid var(--accent, var(--gold));
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  opacity: 0; visibility: hidden; transform: translateX(34px);
+  transition: opacity 0.45s ease, transform 0.55s var(--ease), visibility 0s linear 0.45s;
+}
+.placard.open {
+  opacity: 1; visibility: visible; transform: none;
+  transition: opacity 0.45s ease, transform 0.55s var(--ease), visibility 0s;
+}
+.placard-close {
+  position: absolute; top: 8px; right: 10px;
+  width: 34px; height: 34px;
+  border: 0; border-radius: 50%; background: transparent;
+  color: var(--muted); font-size: 1.6rem; line-height: 1; cursor: pointer;
+}
+.placard-close:hover { color: var(--text); }
+.placard-text { color: #C5CDDC; font-size: 0.9rem; }
+.ex-title { font-size: 1.5rem; font-weight: 600; margin: 6px 0 14px; line-height: 1.2; }
+.ex-list > div { padding: 11px 0; border-top: 1px solid var(--line); }
+.ex-list dt { font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); margin-bottom: 3px; }
+.ex-list dd { font-size: 0.92rem; }
+.ex-list dd.pending { color: var(--muted); font-style: italic; }
+.ex-list dd .sample-text { color: #C5CDDC; }
+
+
+/* ---------------------------------------------------------------------
+   6. ROOM 1 — PAST: THE HISTORICAL ARCHIVE
+   Dark wood, stone, antique gold, warm light.
+   --------------------------------------------------------------------- */
+.room-past {
+  --accent: var(--gold);
+  --rib: rgba(201, 165, 92, 0.2);
+  --ceil: linear-gradient(180deg, #030201, #150e07);
+  --back:
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.42) 0 2px, transparent 2px 56px),
+    linear-gradient(180deg, transparent 70%, rgba(201, 165, 92, 0.34) 71.6%, transparent 72%),
+    radial-gradient(70% 80% at 50% 0%, rgba(232, 190, 110, 0.32), transparent 70%),
+    linear-gradient(180deg, #1e140a, #120b05);
+  --wall-l: linear-gradient(90deg, #030201, #1c120a);
+  --wall-r: linear-gradient(270deg, #030201, #1c120a);
+  --floor:
+    radial-gradient(60% 60% at 50% 0%, rgba(232, 190, 110, 0.24), transparent 75%),
+    linear-gradient(180deg, #1b1209, #050302);
+  --glow:
+    radial-gradient(16% 38% at 24% 0%, rgba(240, 200, 120, 0.2), transparent),
+    radial-gradient(16% 38% at 41% 0%, rgba(240, 200, 120, 0.2), transparent),
+    radial-gradient(16% 38% at 59% 0%, rgba(240, 200, 120, 0.2), transparent),
+    radial-gradient(16% 38% at 76% 0%, rgba(240, 200, 120, 0.2), transparent);
+  background: #050302;
+}
+.room-past .room-title { font-family: var(--font-serif); font-weight: 400; }
+
+/* The gallery: one arched alcove per wing, with brass plaques on its shelf */
+.gallery {
+  display: flex; align-items: flex-end;
+  gap: clamp(12px, 2.4vw, 30px);
+  margin-top: clamp(18px, 6vh, 64px);
+}
+.wing-col { display: flex; flex-direction: column; min-width: 0; transition: opacity 0.4s ease; }
+.wing-col.dim { opacity: 0.3; }
+
+.niche {
+  position: relative;
+  height: clamp(120px, 22vh, 190px);
+  display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
+  padding: 0 10px 14px;
+  border: 1px solid rgba(201, 165, 92, 0.5); border-bottom: 0;
+  border-radius: 999px 999px 0 0;
+  background:
+    radial-gradient(120% 90% at 50% 100%, rgba(232, 190, 110, 0.4), rgba(201, 165, 92, 0.07) 60%, transparent),
+    rgba(10, 7, 4, 0.6);
+  box-shadow: inset 0 0 40px rgba(201, 165, 92, 0.12);
+  color: var(--text); text-align: center; cursor: pointer;
+  transition: box-shadow 0.4s ease, border-color 0.4s ease;
+}
+.niche:hover, .niche[aria-pressed="true"] {
+  border-color: var(--gold);
+  box-shadow: inset 0 0 70px rgba(232, 190, 110, 0.34), 0 0 40px rgba(201, 165, 92, 0.2);
+}
+.niche-range { font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.14em; color: var(--gold-soft); }
+.niche-name { font-family: var(--font-serif); font-size: clamp(0.95rem, 1.5vw, 1.15rem); line-height: 1.2; margin: 2px 0; }
+.niche-count { font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+
+.plaques {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
+  padding: 14px 10px;
+  background: linear-gradient(180deg, rgba(201, 165, 92, 0.18), rgba(201, 165, 92, 0.03));
+  border: 1px solid rgba(201, 165, 92, 0.32); border-top: 2px solid var(--gold);
+}
+.year-btn {
+  min-width: 56px; padding: 8px 8px;
+  border: 1px solid rgba(201, 165, 92, 0.45); border-radius: 3px;
+  background: linear-gradient(180deg, #2a1d0c, #17100a);
+  color: var(--gold-soft);
+  font-family: var(--font-serif); font-size: 1rem; cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+.year-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(201, 165, 92, 0.25); }
+.year-btn[aria-pressed="true"] { background: linear-gradient(180deg, #E9D29A, var(--gold)); color: #1a1208; font-weight: 700; }
+
+.gallery-hint { margin-top: 18px; text-align: center; font-size: 0.82rem; color: var(--muted); }
+
+.ex-year {
+  font-family: var(--font-serif);
+  font-size: 4.6rem; line-height: 1;
+  background: linear-gradient(180deg, var(--gold-soft), var(--gold) 70%, #8A6E34);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+#placard-past .ex-title { font-family: var(--font-serif); font-weight: 400; }
+
+
+/* ---------------------------------------------------------------------
+   7. ROOM 2 — PRESENT: THE INNOVATION CENTER
+   Deep navy, cyan light, metallic silver, glass.
+   --------------------------------------------------------------------- */
+.room-present {
+  --accent: var(--cyan);
+  --rib: rgba(79, 209, 232, 0.22);
+  --ceil:
+    linear-gradient(90deg, transparent 44%, rgba(220, 235, 245, 0.3) 50%, transparent 56%),
+    linear-gradient(180deg, #02050a, #0a1630);
+  --back:
+    repeating-linear-gradient(90deg, rgba(79, 209, 232, 0.2) 0 1px, transparent 1px 7.6%),
+    linear-gradient(180deg, transparent 21%, rgba(201, 211, 224, 0.5) 21.6%, transparent 22.4%),
+    radial-gradient(70% 70% at 50% 100%, rgba(79, 209, 232, 0.26), transparent 70%),
+    linear-gradient(180deg, #0b1a38, #08112a 60%, #071021);
+  --wall-l: linear-gradient(90deg, #02050a, #0d1c3c);
+  --wall-r: linear-gradient(270deg, #02050a, #0d1c3c);
+  --floor:
+    radial-gradient(60% 70% at 50% 0%, rgba(79, 209, 232, 0.26), transparent 75%),
+    linear-gradient(180deg, #0b1630, #03060d);
+  --glow:
+    radial-gradient(40% 30% at 50% 100%, rgba(79, 209, 232, 0.12), transparent),
+    radial-gradient(30% 40% at 0% 50%, rgba(59, 108, 255, 0.1), transparent);
+  background: #03060d;
+}
+.room-present .room-title { font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; font-size: clamp(1.7rem, 3.8vw, 2.9rem); }
+
+.status-board {
+  display: flex; flex-wrap: wrap; gap: 8px 22px;
+  margin-top: 14px; font-size: 0.8rem; color: var(--muted);
+}
+.status-item { display: inline-flex; align-items: center; gap: 8px; }
+.status-item strong { color: var(--text); font-family: var(--font-mono); }
+
+/* Hologram of the current edition */
+.holo {
+  position: absolute; top: 0; right: 0;
+  display: flex; flex-direction: column; align-items: center;
+  width: 150px; text-align: center; pointer-events: none;
+}
+.holo-ring { position: relative; width: 130px; height: 130px; }
+.holo-ring span { position: absolute; border-radius: 50%; border: 1px solid rgba(79, 209, 232, 0.4); }
+.holo-ring span:nth-child(1) { top: 0; left: 0; right: 0; bottom: 0; border-style: dashed; animation: spin 60s linear infinite; }
+.holo-ring span:nth-child(2) { top: 14px; left: 14px; right: 14px; bottom: 14px; box-shadow: inset 0 0 30px rgba(79, 209, 232, 0.2); }
+.holo-text { position: absolute; top: 34px; width: 130px; display: flex; flex-direction: column; align-items: center; }
+.core-label { font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--cyan); }
+.holo-text strong { font-size: 2rem; font-weight: 200; letter-spacing: 0.08em; color: var(--cyan); line-height: 1.1; }
+.holo-cap { margin-top: 6px; font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--silver); }
+
+/* The stage: reserved screens on both sides, the pavilion in the middle */
+.stage {
+  display: flex; align-items: flex-end; justify-content: center;
+  gap: clamp(14px, 3vw, 44px);
+  margin-top: clamp(14px, 4vh, 40px);
+}
+.stage-wing { display: flex; align-items: flex-end; gap: clamp(10px, 2vw, 22px); flex: 1; min-width: 0; }
+.stage-left { justify-content: flex-end; }
+.stage-right { justify-content: flex-start; }
+
+/* A reserved bay: a glass screen standing on the floor, turned toward the center */
+.screen {
+  --tilt: 22deg;
+  position: relative;
+  width: clamp(150px, 15vw, 210px); min-height: 290px;
+  display: flex; flex-direction: column; gap: 10px;
+  padding: 20px 16px 18px; text-align: left;
+  border: 1px solid rgba(79, 209, 232, 0.36);
+  background:
+    linear-gradient(115deg, rgba(255, 255, 255, 0.08) 0, transparent 28%),
+    linear-gradient(170deg, rgba(79, 209, 232, 0.16), rgba(11, 20, 48, 0.68));
+  box-shadow: 0 0 30px rgba(79, 209, 232, 0.08);
+  color: var(--text); cursor: pointer;
+  transform: perspective(900px) rotateY(var(--tilt));
+  transition: transform 0.6s var(--ease), box-shadow 0.4s ease, border-color 0.4s ease;
+}
+.stage-right .screen { --tilt: -22deg; }
+.screen:hover, .screen:focus-visible, .screen.selected {
+  transform: perspective(900px) rotateY(calc(var(--tilt) * 0.45));
+  border-color: var(--cyan);
+  box-shadow: 0 0 50px rgba(79, 209, 232, 0.22);
+}
+.screen::after {   /* the foot of the screen */
+  content: ""; position: absolute; left: 20%; right: 20%; bottom: -10px; height: 8px;
+  background: linear-gradient(180deg, rgba(201, 211, 224, 0.5), transparent);
+}
+.screen-code { font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--cyan); }
+.screen-title { font-size: 1.05rem; font-weight: 600; line-height: 1.25; }
+.screen-note { font-size: 0.8rem; color: var(--muted); flex: 1; }
+
+/* The featured pavilion: an arched, frosted-glass exhibition for the penguin challenge */
+.pavilion {
+  position: relative;
+  flex: 0 0 auto; width: clamp(280px, 30vw, 390px);
+  display: flex; flex-direction: column; align-items: center;
+  padding: 36px 28px 26px; text-align: center;
+  border: 1px solid rgba(159, 232, 245, 0.5);
+  border-radius: 200px 200px 6px 6px;
+  background: linear-gradient(180deg, rgba(159, 232, 245, 0.18), rgba(11, 20, 48, 0.78) 55%);
+  box-shadow: 0 0 80px rgba(79, 209, 232, 0.2), inset 0 0 60px rgba(79, 209, 232, 0.1);
+}
+.pavilion::before {   /* inner arch line */
+  content: ""; position: absolute; top: 9px; left: 9px; right: 9px; bottom: 9px;
+  border: 1px solid rgba(159, 232, 245, 0.2);
+  border-radius: 192px 192px 3px 3px; pointer-events: none;
+}
+.pavilion::after {    /* light on the floor */
+  content: ""; position: absolute; left: -12%; right: -12%; bottom: -42px; height: 70px;
+  background: radial-gradient(ellipse at 50% 30%, rgba(79, 209, 232, 0.4), transparent 70%);
+  pointer-events: none;
+}
+.penguin { width: 86px; height: auto; margin-bottom: 10px; filter: drop-shadow(0 0 14px rgba(159, 232, 245, 0.35)); }
+.pav-code { font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.2em; text-transform: uppercase; color: #9FE8F5; }
+.pav-title { font-size: clamp(1.35rem, 2.2vw, 1.7rem); font-weight: 600; line-height: 1.2; margin: 8px 0 10px; }
+.pav-desc { font-size: 0.92rem; color: #C5CDDC; max-width: 30ch; }
+.pav-status { margin: 14px 0; }
+.pav-msg { min-height: 1.4em; margin-top: 10px; font-size: 0.82rem; color: var(--gold-soft); }
+.pav-credit { font-size: 0.74rem; color: var(--muted); }
+
+.bay-status-row { margin-bottom: 12px; }
+.registry {
+  margin: 16px 0 18px; padding: 14px 16px; overflow-x: auto;
+  border: 1px solid var(--line); border-radius: 6px;
+  background: rgba(5, 7, 13, 0.8);
+  font-family: var(--font-mono); font-size: 0.76rem; line-height: 1.7; color: var(--cyan);
+}
+
+
+/* ---------------------------------------------------------------------
+   8. ROOM 3 — FUTURE: THE 2046 EXPERIENCE
+   Deep blue, electric cyan, subtle violet, open space.
+   --------------------------------------------------------------------- */
+.room-future {
+  --accent: var(--blue-soft);
+  --rib: rgba(141, 123, 255, 0.22);
+  --ceil: linear-gradient(180deg, #02030a, #0a1030);
+  --back:
+    radial-gradient(1px 1px at 18% 22%, rgba(255, 255, 255, 0.8), transparent),
+    radial-gradient(1px 1px at 72% 14%, rgba(255, 255, 255, 0.6), transparent),
+    radial-gradient(1.5px 1.5px at 40% 36%, rgba(143, 168, 255, 0.9), transparent),
+    radial-gradient(1px 1px at 86% 40%, rgba(255, 255, 255, 0.6), transparent),
+    radial-gradient(1px 1px at 28% 52%, rgba(255, 255, 255, 0.5), transparent),
+    radial-gradient(1.5px 1.5px at 62% 56%, rgba(143, 168, 255, 0.8), transparent),
+    radial-gradient(60% 80% at 50% 100%, rgba(79, 209, 232, 0.3), transparent 70%),
+    radial-gradient(60% 70% at 85% 0%, rgba(141, 123, 255, 0.3), transparent 70%),
+    linear-gradient(180deg, #0a1240, #0B1430 60%, #08102e);
+  --wall-l: linear-gradient(90deg, #02030a, #101a48);
+  --wall-r: linear-gradient(270deg, #02030a, #101a48);
+  --floor:
+    repeating-radial-gradient(ellipse 90% 28% at 50% 72%, transparent 0 7%, rgba(79, 209, 232, 0.18) 7.3% 7.8%),
+    radial-gradient(60% 70% at 50% 0%, rgba(79, 209, 232, 0.3), transparent 75%),
+    linear-gradient(180deg, #0c1650, #04061a);
+  --glow:
+    radial-gradient(40% 40% at 90% 10%, rgba(141, 123, 255, 0.16), transparent),
+    radial-gradient(40% 40% at 10% 60%, rgba(79, 209, 232, 0.1), transparent);
+  background: #04061a;
+}
+.room-future .room-title { font-weight: 200; letter-spacing: 0.05em; }
+
+/* Three glass pillars of light, with staggered heights */
+.pillars {
+  display: flex; justify-content: center; align-items: flex-end;
+  gap: clamp(14px, 3vw, 40px);
+  margin-top: clamp(18px, 5vh, 54px);
+}
+.pillar { position: relative; flex: 0 1 280px; min-width: 0; }
+.pillar:nth-child(2) { margin-bottom: 44px; }
+.pillar:nth-child(3) { margin-bottom: 16px; }
+
+.pillar-btn {
+  display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+  width: 100%; height: clamp(190px, 28vh, 250px);
+  padding: 26px 18px 20px; text-align: center;
+  border: 1px solid rgba(143, 168, 255, 0.38);
+  border-radius: 140px 140px 12px 12px;
+  background:
+    linear-gradient(90deg, transparent 47%, rgba(79, 209, 232, 0.22) 50%, transparent 53%),
+    linear-gradient(180deg, rgba(79, 209, 232, 0.16), rgba(59, 108, 255, 0.1) 45%, rgba(141, 123, 255, 0.08));
+  color: var(--text); cursor: pointer;
+  box-shadow: 0 0 40px rgba(79, 209, 232, 0.08);
+  transition: box-shadow 0.5s ease, border-color 0.5s ease;
+}
+.pillar-num { font-size: 2.4rem; font-weight: 200; line-height: 1; color: var(--blue-soft); }
+.pillar-title { font-size: 1.15rem; font-weight: 300; letter-spacing: 0.03em; line-height: 1.25; }
+
+.pillar-more {
+  max-height: 0; overflow: hidden; opacity: 0;
+  padding: 0 16px;
+  border: 1px solid rgba(143, 168, 255, 0.3); border-top: 0;
+  background: rgba(8, 14, 44, 0.85);
+  transition: max-height 0.6s var(--ease), opacity 0.5s ease, padding 0.4s ease;
+}
+.pillar.open .pillar-btn { border-color: var(--cyan); box-shadow: 0 0 60px rgba(79, 209, 232, 0.25); }
+.pillar.open .pillar-more { max-height: 420px; opacity: 1; padding: 16px; }
+@media (hover: hover) {
+  .pillar:hover .pillar-btn { border-color: var(--cyan); box-shadow: 0 0 60px rgba(79, 209, 232, 0.25); }
+  .pillar:hover .pillar-more { max-height: 420px; opacity: 1; padding: 16px; }
+}
+.zone-themes { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.zone-themes li {
+  padding: 3px 11px; border: 1px solid rgba(143, 168, 255, 0.3);
+  border-radius: 999px; font-size: 0.76rem; color: #C7D2EE;
+}
+.scenario { color: #C5CDDC; font-size: 0.86rem; }
+.scenario .tag { margin-right: 6px; }
+
+/* Exhibition 04: a glowing platform */
+.platform {
+  margin-top: 44px; padding: clamp(24px, 4vw, 44px);
+  border: 1px solid rgba(79, 209, 232, 0.4);
+  border-radius: 24px 24px 60px 60px;
+  background: linear-gradient(160deg, rgba(59, 108, 255, 0.2), rgba(11, 20, 48, 0.5));
+  box-shadow: 0 -2px 40px rgba(79, 209, 232, 0.18), 0 30px 60px rgba(79, 209, 232, 0.08);
+}
+.platform-title { font-size: clamp(1.5rem, 3vw, 2.1rem); font-weight: 300; letter-spacing: 0.02em; margin: 6px 0 6px; }
+.platform-lead { color: #C5CDDC; margin-bottom: 22px; }
+.idea-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+.idea-form label { display: block; margin-bottom: 8px; font-size: 0.82rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--blue-soft); }
+.idea-form textarea {
+  width: 100%; padding: 14px;
+  border: 1px solid rgba(143, 168, 255, 0.35); border-radius: 10px;
+  background: rgba(5, 7, 13, 0.55); color: var(--text);
+  font: inherit; resize: vertical;
+}
+.idea-form textarea::placeholder { color: #6F7A92; }
+.idea-form textarea:focus { outline: 2px solid var(--blue-soft); outline-offset: 2px; }
+.idea-row { display: flex; justify-content: space-between; align-items: center; margin: 10px 0 14px; }
+.idea-privacy { color: var(--muted); padding-left: 12px; border-left: 2px solid var(--blue); }
+.idea-msg { margin-top: 10px; min-height: 1.4em; color: var(--cyan); }
+.gallery-title { font-size: 0.82rem; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; color: var(--blue-soft); margin-bottom: 12px; }
+.idea-gallery { display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; max-height: 300px; overflow-y: auto; padding-right: 4px; }
+.idea-card {
+  padding: 12px 14px; border: 1px solid rgba(143, 168, 255, 0.22);
+  border-radius: 10px; background: rgba(5, 7, 13, 0.4);
+  font-size: 0.9rem; animation: fade-up 0.5s var(--ease);
+}
+.idea-card .tag { margin-right: 8px; }
+.idea-meta { display: block; margin-top: 4px; font-size: 0.74rem; color: var(--muted); }
+.idea-empty { color: var(--muted); font-size: 0.88rem; font-style: italic; }
+
+
+/* ---------------------------------------------------------------------
+   9. INNOVATION BRIDGE: STATIONS AND GUIDED TOUR
+   --------------------------------------------------------------------- */
+/* A small luminous obelisk standing in each room */
+.station {
+  position: absolute; left: clamp(14px, 2.5vw, 32px); bottom: 26px; z-index: 44;
+  display: flex; align-items: flex-end; gap: 12px;
+  padding: 0; border: 0; background: none; color: var(--text);
+  text-align: left; cursor: pointer;
+}
+.station-beam {
+  position: relative; width: 2px; height: 70px;
+  background: linear-gradient(180deg, transparent, var(--gold));
+  transition: box-shadow 0.5s ease;
+}
+.station-beam::after {
+  content: ""; position: absolute; top: -4px; left: -4px;
+  width: 10px; height: 10px; background: var(--gold); transform: rotate(45deg);
+}
+.station-label {
+  font-family: var(--font-mono); font-size: 0.7rem;
+  letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--gold-soft); padding-bottom: 2px;
+}
+.station:hover .station-beam { box-shadow: 0 0 18px 3px rgba(201, 165, 92, 0.6); }
+.station.lit .station-beam { box-shadow: 0 0 28px 6px rgba(201, 165, 92, 0.85); animation: node-pulse 1.8s ease-out 1; }
+.station.lit .station-label { color: var(--gold); }
+
+.tour {
+  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
+  z-index: 60; width: min(660px, calc(100% - 28px));
+  padding: 20px 24px 18px;
+  border: 1px solid var(--gold); border-radius: 12px;
+  background: rgba(11, 20, 48, 0.95);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+  animation: tour-in 0.5s var(--ease);
+}
+.tour-track { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.tour-dot {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--font-mono); font-size: 0.7rem;
+  letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted);
+}
+.tour-dot::before {
+  content: ""; width: 11px; height: 11px; border-radius: 50%;
+  border: 2px solid var(--muted);
+  transition: background 0.3s ease, border-color 0.3s ease;
+}
+.tour-dot.done, .tour-dot.current { color: var(--gold-soft); }
+.tour-dot.done::before { background: var(--gold); border-color: var(--gold); }
+.tour-dot.current::before { background: var(--bg); border-color: var(--gold); box-shadow: 0 0 12px var(--gold); }
+.tour-line { flex: 1; height: 1px; background: var(--line); }
+.tour-kicker { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); }
+.tour-title { font-size: 1.25rem; font-weight: 600; margin: 4px 0 6px; }
+.tour-text { color: #C5CDDC; font-size: 0.94rem; }
+.tour-label { margin: 10px 0 14px; font-size: 0.76rem; color: var(--muted); font-style: italic; }
+.tour-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.tour-actions .link-btn { margin-left: auto; }
+
+
+/* ---------------------------------------------------------------------
+   10. TRANSITIONS AND ANIMATIONS
+   Going through a door = the camera pushes toward it (zoom-in), a coloured
+   light (the veil) floods the screen, then the new room appears from slightly
+   closer than normal and settles back (arriving).
+   --------------------------------------------------------------------- */
+.veil {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 80;
+  pointer-events: none; opacity: 0;
+  background: radial-gradient(circle at 50% 50%, var(--veil-a, #111) 0%, #020308 78%);
+  transition: opacity 0.6s ease;
+}
+.veil.on { opacity: 1; transition: opacity 0.55s ease 0.3s; }
+.veil[data-tone="gold"] { --veil-a: #6b4f1d; }
+.veil[data-tone="cyan"] { --veil-a: #0f6b7d; }
+.veil[data-tone="blue"] { --veil-a: #2c3a9c; }
+.veil[data-tone="dark"] { --veil-a: #1a1f2b; }
+
+/* Hall: camera pushes in toward the chosen door */
+.hall-scroll.zoom-in {
+  transform: scale(3.2);
+  transition: transform 0.95s cubic-bezier(0.55, 0, 0.85, 0.45);
+}
+/* Rooms: the room we are leaving drifts away */
+.room.leaving { transform: scale(1.08); opacity: 0; transition: transform 0.85s ease, opacity 0.7s ease 0.1s; }
+/* Arrival: settle in */
+.room.arriving, .hall.arriving { animation: arrive 1s var(--ease); }
+.room.arriving .signage { animation: fade-up 0.9s var(--ease) 0.3s backwards; }
+
+@keyframes arrive {
+  from { opacity: 0; transform: scale(1.12); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes lights-on {
+  from { opacity: 0; filter: brightness(0.3); }
+  to   { opacity: 1; filter: none; }
+}
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes ring-move { to { stroke-dashoffset: -340; } }
+@keyframes halo {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 0.9; }
+}
+@keyframes node-pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(201, 165, 92, 0.7), 0 0 28px 6px rgba(201, 165, 92, 0.85); }
+  100% { box-shadow: 0 0 0 22px rgba(201, 165, 92, 0), 0 0 28px 6px rgba(201, 165, 92, 0.85); }
+}
+@keyframes tour-in {
+  from { opacity: 0; transform: translate(-50%, 24px); }
+  to   { opacity: 1; transform: translate(-50%, 0); }
+}
+
+
+/* ---------------------------------------------------------------------
+   11. RESPONSIVE RULES
+   --------------------------------------------------------------------- */
+@media (min-width: 1400px) { .edge-label { display: inline; } }
+
+/* Wide-ish screens that are not wide enough for the full hall picture:
+   the drawing keeps its proportions and the visitor swipes to look around. */
+@media (max-aspect-ratio: 3/2) {
+  .hall-scroll { overflow-x: auto; scrollbar-width: none; }
+  .hall-scroll::-webkit-scrollbar { display: none; }
+  .hall-svg { width: max(100%, calc(100vh * 1.7778)); }
+}
+
+/* Tablets */
+@media (max-width: 900px) {
+  .world-nav { transform: translateX(-50%) scale(0.92); }
+  .brand-text { letter-spacing: 0.16em; font-size: 0.82rem; }
+
+  .hall-panel { grid-template-columns: 1fr; gap: 8px; padding: 16px 20px; }
+  .hall-panel .btn { justify-self: start; }
+
+  .gallery { flex-wrap: wrap; align-items: stretch; }
+  .wing-col { flex: 1 1 calc(50% - 20px) !important; }
+
+  .stage { flex-direction: column; align-items: center; }
+  .stage-wing { justify-content: center; flex-wrap: wrap; }
+  .pavilion { order: -1; width: min(390px, 100%); }
+  .screen, .stage-right .screen { --tilt: 0deg; }
+  .holo { position: static; margin: 20px 0 0; align-items: flex-start; text-align: left; }
+  .holo-ring { display: none; }
+  .holo-text { position: static; flex-direction: row; gap: 10px; width: auto; align-items: baseline; }
+
+  .pillars { flex-direction: column; align-items: center; }
+  .pillar, .pillar:nth-child(2), .pillar:nth-child(3) { width: min(340px, 100%); flex: none; margin-bottom: 0; }
+  .idea-layout { grid-template-columns: 1fr; }
+}
+
+/* Phones: navigation moves to the bottom of the screen */
+@media (max-width: 720px) {
+  :root { --header-h: 56px; }
+
+  .world-nav {
+    top: auto; bottom: 10px; width: calc(100% - 20px);
+    transform: translateX(-50%); justify-content: space-between;
+    background: rgba(11, 20, 48, 0.96);
+  }
+  .world-btn { flex: 1; min-width: 0; padding: 7px 6px; }
+  .bridge-btn-text { display: none; }
+  .bridge-btn { padding: 8px 14px; font-size: 1rem; }
+  .entrance-btn { padding: 7px 12px; }
+  .edge-btn { display: none; }
+
+  .hint-mouse { display: none; }
+  .hint-touch { display: inline; }
+  .hall-hint { bottom: 84px; }
+  .hall-panel { bottom: 84px; }
+  .hall-sign { top: calc(var(--header-h) + 2vh); }
+
+  .room-scroll { padding-bottom: 170px; }
+  .wing-col { flex: 1 1 100% !important; }
+  .station-label { display: none; }
+  .station { bottom: 84px; }
+  .placard { top: auto; bottom: 84px; left: 10px; right: 10px; width: auto; max-height: 58%; transform: translateY(30px); }
+  .tour { bottom: 84px; padding: 16px 16px 14px; }
+  .tour-text { font-size: 0.9rem; }
+  .ex-year { font-size: 3.4rem; }
+}
+
+
+/* ---------------------------------------------------------------------
+   12. REDUCED MOTION
+   Visitors who ask their system for less motion get no zooming or spinning.
+   --------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+}
+
+/* ============================================================
+   HUMANITY 2046 — ARCHITECTURAL REDESIGN
+   Real futuristic museum entrance
+   ============================================================ */
+
+/* Main museum entrance: use the real architectural image */
+.hall {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(3, 5, 10, 0.12),
+      rgba(3, 5, 10, 0.05) 55%,
+      rgba(3, 5, 10, 0.72)
+    ),
+    url("museum-reference.webp") center center / cover no-repeat;
+}
+
+/* Keep the image visible and remove the old drawn architecture.
+   The interactive hotspots remain visible. */
+.hall-svg > rect,
+.hall-svg > polygon,
+.hall-svg > g:not(.hs) {
+  opacity: 0;
+}
+
+/* Keep interactive zones above the architectural image */
+.hall-svg {
+  position: relative;
+  z-index: 2;
+}
+
+/* More realistic museum lighting */
+.hall-vignette {
+  background:
+    radial-gradient(
+      ellipse at 50% 42%,
+      transparent 35%,
+      rgba(0, 0, 0, 0.12) 68%,
+      rgba(0, 0, 0, 0.72) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(0, 0, 0, 0.18),
+      transparent 25%,
+      transparent 65%,
+      rgba(0, 0, 0, 0.55)
+    );
+}
+
+/* Elegant museum title */
+.hall-name {
+  font-family: var(--font-serif);
+  font-weight: 300;
+  letter-spacing: 0.34em;
+  text-shadow:
+    0 2px 18px rgba(0, 0, 0, 0.8),
+    0 0 35px rgba(220, 230, 255, 0.3);
+}
+
+/* More discreet navigation */
+.world-nav {
+  background: rgba(5, 9, 18, 0.72);
+  border: 1px solid rgba(220, 230, 255, 0.22);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+}
+
+/* Premium information panel */
+.hall-panel {
+  background: linear-gradient(
+    135deg,
+    rgba(12, 17, 27, 0.94),
+    rgba(3, 6, 12, 0.96)
+  );
+  border: 1px solid rgba(220, 230, 255, 0.22);
+  border-top: 2px solid var(--zone, var(--gold));
+  box-shadow:
+    0 20px 70px rgba(0, 0, 0, 0.55),
+    inset 0 1px rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(18px);
+}
+
+/* Hotspot lighting */
+.hs.is-active {
+  filter: drop-shadow(0 0 16px var(--zone-color));
+}
+
+.hs .hs-color {
+  transition: opacity 0.6s ease;
+}
+
+/* Better visual depth in exhibition rooms */
+.arch-back {
+  box-shadow: inset 0 0 100px rgba(255, 255, 255, 0.04);
+}
+
+.arch-glow {
+  filter: blur(18px);
+  opacity: 0.85;
+}
+
+/* Glass exhibition elements */
+.screen,
+.pavilion,
+.pillar-btn {
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+/* Responsive image positioning */
+@media (max-width: 720px) {
+  .hall {
+    background-position: center center;
+  }
+
+  .hall-name {
+    letter-spacing: 0.16em;
+  }
+}
+
+
+
+/* ============================================================
+   HUMANITY 2046 — NEW PAST & PRESENT EXHIBITIONS
+   Main Hall and Future styles above remain untouched.
+   ============================================================ */
+
+/* PAST — permanent historical collections */
+.room-past .room-inner,
+.room-present .room-inner {
+  width: min(1320px, calc(100% - 64px));
+  margin-inline: auto;
+}
+.history-intro {
+  max-width: 760px;
+  margin: 30px auto 42px;
+  text-align: center;
+  padding: 24px 28px 30px;
+  border-top: 1px solid rgba(201,165,92,.38);
+  border-bottom: 1px solid rgba(201,165,92,.2);
+}
+.history-index,
+.present-feature-kicker {
+  display: block;
+  color: var(--gold, #c9a55c);
+  font: 600 .68rem var(--font-mono, monospace);
+  letter-spacing: .22em;
+}
+.history-intro h3 {
+  margin: 14px 0 10px;
+  color: #f2eadb;
+  font: 300 clamp(1.7rem, 3.3vw, 2.8rem) var(--font-serif, Georgia, serif);
+  letter-spacing: .025em;
+}
+.history-intro p {
+  max-width: 650px;
+  margin: auto;
+  color: #b8c1d0;
+  line-height: 1.8;
+}
+.history-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  padding-bottom: 70px;
+}
+.history-card,
+.event-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid rgba(210,220,235,.15);
+  background: linear-gradient(145deg, rgba(18,27,43,.88), rgba(5,10,20,.94));
+  box-shadow: 0 18px 48px rgba(0,0,0,.24), inset 0 1px rgba(255,255,255,.04);
+  transition: transform .35s ease, border-color .35s ease, box-shadow .35s ease;
+}
+.history-card:hover,
+.event-card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(201,165,92,.5);
+  box-shadow: 0 24px 58px rgba(0,0,0,.38), 0 0 28px rgba(201,165,92,.08);
+}
+.history-art {
+  position: relative;
+  height: 210px;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 45%, rgba(50,83,112,.5), transparent 65%), #07101e;
+  border-bottom: 1px solid rgba(210,220,235,.12);
+}
+.art-caption {
+  position: absolute;
+  left: 22px;
+  bottom: 17px;
+  color: rgba(235,241,248,.78);
+  font: .62rem var(--font-mono, monospace);
+  letter-spacing: .2em;
+}
+.art-orbit {
+  position: absolute; width: 300px; height: 120px; left: 50%; top: 45%;
+  border: 1px solid rgba(121,203,229,.45); border-radius: 50%;
+  transform: translate(-50%,-50%) rotate(-23deg);
+  box-shadow: 0 0 35px rgba(75,175,210,.13);
+}
+.art-device { position: absolute; display: block; border: 1px solid rgba(171,212,231,.65); background: linear-gradient(145deg,#243c52,#091321); box-shadow: 0 12px 35px #0008; }
+.old-device { width: 90px; height: 78px; left: 28%; top: 48px; border-radius: 8px; transform: rotate(-8deg); }
+.old-device::before { content:""; position:absolute; inset:9px 10px 22px; background:linear-gradient(135deg,#6b8795,#182b3d); border:1px solid #8aa6b8; }
+.old-device::after { content:""; position:absolute; left:25px; right:25px; bottom:9px; height:4px; background:#9cb5c4; }
+.new-device { width: 54px; height: 100px; right: 27%; top: 37px; border-radius: 8px; transform: rotate(8deg); }
+.new-device::before { content:""; position:absolute; inset:5px; border-radius:4px; background:linear-gradient(160deg,#3c8197,#071522 75%); }
+.art-communication { background: radial-gradient(circle at 50% 50%, #1c5369, #07101d 68%); }
+.signal { position:absolute; left:50%; top:48%; border:1px solid rgba(116,221,236,.8); border-radius:50%; transform:translate(-50%,-50%); }
+.signal-one { width:90px;height:90px; }
+.signal-two { width:170px;height:170px; opacity:.65; }
+.signal-three { width:260px;height:260px; opacity:.3; }
+.art-communication::before,
+.art-communication::after { content:""; position:absolute; top:35%; width:42px;height:52px; border:1px solid #b5e4ed; background:linear-gradient(145deg,#2d6278,#0a1725); box-shadow:0 0 25px #45c9e344; }
+.art-communication::before { left:24%; transform:rotate(-12deg); }
+.art-communication::after { right:24%; transform:rotate(12deg); }
+.art-planet { background:radial-gradient(circle at 50% 50%,#1d5d5a,#071522 68%); }
+.planet-globe { position:absolute; width:130px;height:130px;left:50%;top:45%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 32% 28%,#8bd4bd,#1b6d70 38%,#0b2538 75%);box-shadow:0 0 48px #47d5a54d; }
+.planet-ring { position:absolute;width:220px;height:70px;left:50%;top:45%;transform:translate(-50%,-50%) rotate(-18deg);border:2px solid rgba(151,226,180,.65);border-radius:50%; }
+.planet-star { position:absolute; width:5px;height:5px;right:26%;top:25%;background:#d8f7e5;border-radius:50%;box-shadow:0 0 15px #a7ffe0; }
+.art-memory { background:radial-gradient(ellipse at center,#24345b,#07101e 72%); }
+.memory-line { position:absolute;left:15%;right:15%;top:49%;height:2px;background:linear-gradient(90deg,transparent,#8bc8ee,#c9a55c,#8bc8ee,transparent);box-shadow:0 0 18px #76c5ec; }
+.memory-node { position:absolute;top:calc(49% - 7px);width:16px;height:16px;border:2px solid #b8e5f5;border-radius:50%;background:#142c43;box-shadow:0 0 18px #69c6ee; }
+.node-a{left:19%}.node-b{left:39%}.node-c{left:59%}.node-d{left:79%}
+.history-copy,
+.event-copy { padding: 24px 26px 26px; }
+.history-copy .eyebrow,
+.event-copy .eyebrow { color:var(--gold-soft,#e2c88d);font: .65rem var(--font-mono,monospace);letter-spacing:.15em; }
+.history-copy h3,
+.event-copy h3 { margin:10px 0 12px;color:#f0f3f8;font:400 1.45rem var(--font-serif,Georgia,serif); }
+.history-copy > p:not(.eyebrow),
+.event-copy > p:not(.eyebrow) { color:#b8c3d2;line-height:1.75;font-size:.91rem; }
+.history-toggle {
+  display:flex;justify-content:space-between;align-items:center;width:100%;
+  margin-top:18px;padding:13px 0 3px;border:0;border-top:1px solid rgba(201,165,92,.3);
+  background:transparent;color:#e6d2a6;text-align:left;cursor:pointer;
+  font: .75rem var(--font-mono,monospace);letter-spacing:.08em;
+}
+.history-toggle span { font-size:1.15rem; }
+.history-detail { display:none; padding-top:14px; color:#c1ccda; font-size:.87rem; line-height:1.7; }
+.history-card.expanded .history-detail { display:block; animation:fade-up .35s ease; }
+.mini-timeline { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:13px; }
+.mini-timeline span { padding:8px 10px;border-left:2px solid var(--gold,#c9a55c);background:rgba(255,255,255,.035);font-size:.72rem;color:#e1d7c2; }
+
+/* PRESENT — real international events of 2026 */
+.present-feature {
+  position:relative;display:flex;align-items:center;justify-content:space-between;gap:24px;
+  margin:30px 0 26px;padding:22px 28px;overflow:hidden;
+  border-top:1px solid rgba(93,204,226,.45);border-bottom:1px solid rgba(93,204,226,.2);
+  background:linear-gradient(100deg,rgba(9,46,65,.52),rgba(10,17,33,.22));
+}
+.present-feature p { margin:8px 0 0;color:#eff8fc;font:300 clamp(1.35rem,2.7vw,2.25rem) var(--font-serif,Georgia,serif); }
+.present-feature-line { width:90px;height:1px;background:#63d6e7;box-shadow:0 0 18px #63d6e7; }
+.event-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;padding-bottom:75px; }
+.event-card { border-color:rgba(92,194,219,.18); }
+.event-card:hover { border-color:rgba(92,194,219,.55);box-shadow:0 24px 58px rgba(0,0,0,.38),0 0 28px rgba(55,197,223,.09); }
+.event-visual {
+  position:relative;height:210px;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 42%,rgba(38,119,145,.52),transparent 64%),#06111e;
+  border-bottom:1px solid rgba(92,194,219,.2);
+}
+.event-visual-label { position:absolute;left:20px;top:18px;color:#9de5f1;font: .65rem var(--font-mono,monospace);letter-spacing:.18em; }
+.event-city { position:absolute;left:20px;bottom:16px;color:rgba(224,239,245,.8);font:.62rem var(--font-mono,monospace);letter-spacing:.16em; }
+.ai-orb { position:absolute;left:50%;top:52%;width:120px;height:120px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 35% 30%,#d9fbff,#45b9d0 22%,#1a4d78 55%,#071321 76%);box-shadow:0 0 38px #49c7df66,0 0 95px #3479c044; }
+.ai-orb::before,.ai-orb::after { content:"";position:absolute;inset:-24px;border:1px solid rgba(105,222,240,.45);border-radius:50%;transform:rotateX(68deg); }
+.ai-orb::after { inset:-42px;transform:rotateY(66deg) rotateX(60deg); }
+.ai-orb span { position:absolute;inset:20px;border:1px solid rgba(226,255,255,.7);border-radius:50%; }
+.event-robotics { }
+.robot-grid { position:absolute;left:50%;top:52%;width:190px;height:110px;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;gap:12px;perspective:300px; }
+.robot-grid span { width:42px;height:68px;border:1px solid #83d7e5;background:linear-gradient(145deg,#28627b,#0b1c2b);box-shadow:0 0 25px #48c5db44;transform:skewY(-9deg); }
+.robot-grid span:nth-child(2){height:105px;transform:skewY(0);background:linear-gradient(145deg,#438da0,#102b40);}
+.robot-grid span:nth-child(3){transform:skewY(9deg);}
+.event-climate .event-visual { background:radial-gradient(ellipse at 50% 50%,#1a695a,#071820 70%); }
+.climate-earth { position:absolute;left:50%;top:52%;width:124px;height:124px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 30% 30%,#a7e3b9,#258477 38%,#0b3044 76%);box-shadow:0 0 40px #53d5a45c; }
+.climate-earth::before { content:"";position:absolute;inset:-18px;border:1px solid #83dfc588;border-radius:50%;transform:rotate(-25deg) scaleY(.38); }
+.climate-earth span { position:absolute;inset:15px;border:1px solid #c5f5d755;border-radius:50%; }
+.event-space .event-visual { background:radial-gradient(ellipse at 55% 48%,#28285c,#060b18 72%); }
+.space-scene { position:absolute;inset:0; }
+.space-planet { position:absolute;width:105px;height:105px;left:50%;top:51%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 32% 28%,#e2c5a0,#8a6b91 38%,#222b54 75%);box-shadow:0 0 45px #9e8bd45c; }
+.space-scene i,.space-scene b { position:absolute;width:5px;height:5px;border-radius:50%;background:#e8f3ff;box-shadow:0 0 12px #c8e8ff; }
+.space-scene i {left:28%;top:32%}.space-scene b {right:24%;top:64%}
+.event-tags { display:flex;flex-wrap:wrap;gap:8px;margin:16px 0; }
+.event-tags span { padding:6px 9px;border:1px solid rgba(93,204,226,.22);border-radius:2px;color:#9bdce7;font:.62rem var(--font-mono,monospace); }
+.event-source { display:inline-block;margin-top:4px;color:#e5d29f;text-decoration:none;font:.7rem var(--font-mono,monospace);letter-spacing:.08em;border-bottom:1px solid rgba(201,165,92,.45);padding-bottom:5px; }
+.event-source:hover { color:#fff;border-color:#fff; }
+
+/* Keep room transitions and scroll behavior consistent */
+.room-past .room-scroll,
+.room-present .room-scroll { overflow-y:auto; }
+.room-past .signage-sub,
+.room-present .signage-sub { max-width:760px; }
+.room-past .proto-note,
+.room-present .proto-note { max-width:850px; }
+.room-past .station,
+.room-present .station { z-index:45; }
+
+@media (max-width: 900px) {
+  .history-grid,.event-grid { grid-template-columns:1fr; }
+  .room-past .room-inner,.room-present .room-inner { width:min(720px,calc(100% - 36px)); }
+}
+@media (max-width: 600px) {
+  .history-intro { margin:20px auto 28px;padding:18px 8px 22px; }
+  .history-art,.event-visual { height:180px; }
+  .history-copy,.event-copy { padding:20px; }
+  .present-feature { align-items:flex-start;flex-direction:column;padding:18px 20px; }
+  .present-feature-line { width:55px; }
+  .mini-timeline { grid-template-columns:1fr; }
+}
