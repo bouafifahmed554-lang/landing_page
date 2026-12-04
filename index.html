@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HUMANITÉ 2046 — Le Musée du Temps</title>
+  <meta name="description" content="HUMANITÉ 2046, le Musée du Temps : un musée numérique immersif qui explore l'histoire de la technologie, le monde en 2026 et l'humanité en 2046.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500;600;700;800&family=Orbitron:wght@400;500;700;900&family=Exo+2:wght@200;300;400;600&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<!--
+  =====================================================================
+  HUMANITY 2046 — THE TIME MUSEUM — index.html
+  ---------------------------------------------------------------------
+  This file contains the STRUCTURE of the museum.
+    style.css  decides how it LOOKS.
+    script.js  decides how it BEHAVES.
+
+  Reading guide (top to bottom):
+    A. Top bar, world navigation, progress rail, side arrows
+    B. THE MUSEUM  (everything the visitor walks through)
+         1. THE MAIN HALL   a drawn architectural hall (SVG) with 4 hotspots
+         2. ROOM 1 PAST     historical technology collections
+         3. ROOM 2 PRESENT  international events from 2026
+         4. ROOM 3 FUTURE   the 2046 Experience
+    C. Innovation Bridge guided-tour panel
+    D. The "veil" used for room-to-room transitions
+  =====================================================================
+-->
+
+<body data-view="hall">
+
+  <a class="skip-link" href="#museum">Aller au musée</a>
+  <div class="sr-only" id="live-region" aria-live="polite"></div>
+
+  <noscript>
+    <p class="noscript">HUMANITÉ 2046 a besoin de JavaScript pour fonctionner. Merci de l'activer dans votre navigateur.</p>
+  </noscript>
+
+
+  <!-- =================================================================
+       A. TOP BAR AND NAVIGATION (always visible, kept minimal)
+       ================================================================= -->
+  <header class="topbar">
+    <button type="button" class="brand" id="brand-btn" aria-label="HUMANITÉ 2046 — retour au hall principal">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-text">HUMANITÉ <b>2046</b></span>
+    </button>
+
+    <div class="topbar-right">
+      <div class="mem-gauge" id="mem-gauge" role="meter" aria-label="Mémoire du futur" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+        <span class="mem-gauge-label">Mémoire du futur</span>
+        <span class="mem-gauge-bar"><span class="mem-gauge-fill" id="mem-gauge-fill"></span></span>
+        <span class="mem-gauge-value" id="mem-gauge-value">100 %</span>
+      </div>
+      <button type="button" class="tool-btn" id="timeline-btn" aria-haspopup="dialog" title="Frise 2006 → 2046">
+        <span aria-hidden="true">⟷</span><span class="tool-btn-text">Frise 2006–2046</span>
+      </button>
+      <button type="button" class="tool-btn" id="a11y-btn" aria-haspopup="dialog" aria-controls="a11y-panel" title="Accessibilité">
+        <span aria-hidden="true">Aa</span><span class="tool-btn-text">Accessibilité</span>
+      </button>
+      <button type="button" class="entrance-btn" id="entrance-btn" aria-label="Retour au hall principal"><span aria-hidden="true">←</span><span class="entrance-text"> Hall principal</span></button>
+      <button type="button" class="bridge-btn js-start-tour" id="bridge-start">
+        <span aria-hidden="true">✦</span>
+        <span class="bridge-btn-text">Pont de l'innovation</span>
+      </button>
+    </div>
+  </header>
+
+  <nav class="world-nav" id="world-nav" aria-label="Salles du musée">
+    <button type="button" class="world-btn" data-world="0"><span class="wb-name">Passé</span><span class="wb-year">2006–2025</span></button>
+    <button type="button" class="world-btn" data-world="1"><span class="wb-name">Présent</span><span class="wb-year">2026</span></button>
+    <button type="button" class="world-btn" data-world="2"><span class="wb-name">Futur</span><span class="wb-year">2046</span></button>
+  </nav>
+
+  <div class="rail" aria-hidden="true"><div class="rail-cover" id="rail-cover"></div></div>
+
+  <button type="button" class="edge-btn edge-prev is-hidden" id="edge-prev" aria-label="Salle précédente"><span aria-hidden="true">‹</span><span class="edge-label" id="edge-prev-label"></span></button>
+  <button type="button" class="edge-btn edge-next is-hidden" id="edge-next" aria-label="Salle suivante"><span class="edge-label" id="edge-next-label"></span><span aria-hidden="true">›</span></button>
+
+
+  <!-- =================================================================
+       B. THE MUSEUM
+       ================================================================= -->
+  <main class="museum" id="museum">
+
+
+    <!-- =============================================================
+         1. THE MAIN HALL — the entrance
+         The hall is ONE drawing (SVG) in one-point perspective.
+         The four elements with class "hs" (hotspot) are the interactive
+         zones: the Past door, the Present door, the Future portal and
+         the central Innovation Bridge installation.
+         Each hotspot has two layers:
+           .hs-mono   grey version (what you see at first)
+           .hs-color  coloured version (fades in on hover)
+         ============================================================= -->
+    <section class="hall" id="hall" aria-label="Hall principal du musée">
+
+      <div class="hall-scroll" id="hall-scroll">
+        <svg class="hall-svg" id="hall-svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" role="group" aria-label="Le hall principal. Quatre zones à explorer : le Passé, le Présent, le Futur et le Pont de l'innovation.">
+          <defs>
+            <!-- Architecture gradients -->
+            <linearGradient id="gCeil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#030409"/><stop offset="1" stop-color="#161b26"/></linearGradient>
+            <linearGradient id="gFloor" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#04050a"/><stop offset="1" stop-color="#1a202b"/></linearGradient>
+            <linearGradient id="gWallL" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#04050a"/><stop offset="1" stop-color="#1d2330"/></linearGradient>
+            <linearGradient id="gWallR" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#04050a"/><stop offset="1" stop-color="#1d2330"/></linearGradient>
+            <linearGradient id="gBack" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#131825"/><stop offset="1" stop-color="#0a0d14"/></linearGradient>
+            <radialGradient id="gSheen" cx="800" cy="720" r="560" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#d4dbe9" stop-opacity=".2"/><stop offset="1" stop-color="#d4dbe9" stop-opacity="0"/></radialGradient>
+
+            <!-- Door lights: grey (mono) and coloured -->
+            <linearGradient id="gDoorMono" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e3e6ec" stop-opacity=".5"/><stop offset="1" stop-color="#8c93a1" stop-opacity=".16"/></linearGradient>
+            <linearGradient id="gDoorGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FBE9B7"/><stop offset=".55" stop-color="#C9A55C"/><stop offset="1" stop-color="#6d4f1c"/></linearGradient>
+            <linearGradient id="gDoorCyan" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D6FAFF"/><stop offset=".55" stop-color="#4FD1E8"/><stop offset="1" stop-color="#0d5a6b"/></linearGradient>
+            <linearGradient id="gPortalMono" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3e6ec" stop-opacity=".16"/><stop offset="1" stop-color="#e3e6ec" stop-opacity=".5"/></linearGradient>
+            <linearGradient id="gPortalColor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9BB5FF"/><stop offset=".5" stop-color="#4FD1E8"/><stop offset="1" stop-color="#7C5CFF"/></linearGradient>
+
+            <!-- Light spilling on the floor -->
+            <radialGradient id="gSpillMono"><stop offset="0" stop-color="#dfe3ea" stop-opacity=".22"/><stop offset="1" stop-color="#dfe3ea" stop-opacity="0"/></radialGradient>
+            <radialGradient id="gSpillGold"><stop offset="0" stop-color="#E9C77B" stop-opacity=".6"/><stop offset="1" stop-color="#E9C77B" stop-opacity="0"/></radialGradient>
+            <radialGradient id="gSpillCyan"><stop offset="0" stop-color="#6FE3F5" stop-opacity=".55"/><stop offset="1" stop-color="#6FE3F5" stop-opacity="0"/></radialGradient>
+            <radialGradient id="gSpillBlue"><stop offset="0" stop-color="#7C8CFF" stop-opacity=".55"/><stop offset="1" stop-color="#7C8CFF" stop-opacity="0"/></radialGradient>
+
+            <!-- Central installation -->
+            <linearGradient id="gBeamMono" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity=".15"/></linearGradient>
+            <linearGradient id="gBeamColor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8D7BFF" stop-opacity="0"/><stop offset=".35" stop-color="#8D7BFF"/><stop offset=".65" stop-color="#4FD1E8"/><stop offset="1" stop-color="#C9A55C"/></linearGradient>
+          </defs>
+
+          <!-- ===== Architecture: walls, ceiling, floor ===== -->
+          <rect x="0" y="0" width="1600" height="900" fill="#030409"/>
+          <polygon points="0,0 1600,0 1100,269 500,269" fill="url(#gCeil)"/>
+          <polygon points="0,900 1600,900 1100,606 500,606" fill="url(#gFloor)"/>
+          <polygon points="0,0 500,269 500,606 0,900" fill="url(#gWallL)"/>
+          <polygon points="1600,0 1100,269 1100,606 1600,900" fill="url(#gWallR)"/>
+          <rect x="500" y="269" width="600" height="337" fill="url(#gBack)"/>
+          <polygon points="0,900 1600,900 1100,606 500,606" fill="url(#gSheen)"/>
+
+          <!-- Back wall panels -->
+          <g stroke="rgba(255,255,255,0.05)" stroke-width="1">
+            <line x1="560" y1="269" x2="560" y2="606"/><line x1="620" y1="269" x2="620" y2="606"/>
+            <line x1="680" y1="269" x2="680" y2="606"/><line x1="740" y1="269" x2="740" y2="606"/>
+            <line x1="860" y1="269" x2="860" y2="606"/><line x1="920" y1="269" x2="920" y2="606"/>
+            <line x1="980" y1="269" x2="980" y2="606"/><line x1="1040" y1="269" x2="1040" y2="606"/>
+          </g>
+
+          <!-- Ceiling light strip and cove lights -->
+          <polygon points="780,0 820,0 807.5,269 792.5,269" fill="rgba(220,230,255,0.11)"/>
+          <g stroke="rgba(220,230,255,0.22)" stroke-width="2" fill="none">
+            <polyline points="0,60 500,291"/><polyline points="1600,60 1100,291"/>
+            <polyline points="0,860 500,591"/><polyline points="1600,860 1100,591"/>
+          </g>
+
+          <!-- Floor perspective lines -->
+          <g stroke="rgba(255,255,255,0.05)" stroke-width="1">
+            <line x1="200" y1="900" x2="575" y2="606"/><line x1="400" y1="900" x2="650" y2="606"/>
+            <line x1="600" y1="900" x2="725" y2="606"/><line x1="800" y1="900" x2="800" y2="606"/>
+            <line x1="1000" y1="900" x2="875" y2="606"/><line x1="1200" y1="900" x2="950" y2="606"/>
+            <line x1="1400" y1="900" x2="1025" y2="606"/>
+          </g>
+
+          <!-- Structural ribs: the hall cross-section repeated at five depths -->
+          <g fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1.5">
+            <rect x="104.3" y="56.1" width="1391.3" height="782.6"/>
+            <rect x="228.6" y="122.9" width="1142.9" height="642.9"/>
+            <rect x="329.4" y="177" width="941.2" height="529.4"/>
+            <rect x="409.8" y="220.2" width="780.5" height="439"/>
+            <rect x="466.7" y="250.8" width="666.7" height="375"/>
+          </g>
+
+          <!-- Columns (left, then right) -->
+          <g fill="#0b0e15" stroke="rgba(255,255,255,0.08)" stroke-width="1">
+            <rect x="104.3" y="56.1" width="52.2" height="782.6"/>
+            <rect x="424" y="227.9" width="28.2" height="423"/>
+            <rect x="1443.5" y="56.1" width="52.2" height="782.6"/>
+            <rect x="1147.8" y="227.9" width="28.2" height="423"/>
+          </g>
+          <g stroke="rgba(220,230,255,0.22)" stroke-width="1.5">
+            <line x1="156.5" y1="56.1" x2="156.5" y2="838.7"/><line x1="452.2" y1="227.9" x2="452.2" y2="650.9"/>
+            <line x1="1443.5" y1="56.1" x2="1443.5" y2="838.7"/><line x1="1147.8" y1="227.9" x2="1147.8" y2="650.9"/>
+          </g>
+
+
+          <!-- ===== HOTSPOT: FUTURE (portal in the back wall) ===== -->
+          <g class="hs hs-future" id="hs-future" data-zone="future" role="button" tabindex="0" aria-label="Futur, 2046. Les espaces 2046. Appuyez sur Entrée pour explorer.">
+            <polygon class="hs-mono" points="720,606 880,606 960,700 640,700" fill="url(#gSpillMono)"/>
+            <polygon class="hs-color" points="720,606 880,606 960,700 640,700" fill="url(#gSpillBlue)"/>
+            <path class="hs-frame" d="M700 606 V400 A100 100 0 0 1 900 400 V606 Z" fill="#07090f" stroke="rgba(232,237,245,0.22)" stroke-width="2"/>
+            <path class="hs-mono" d="M720 606 V400 A80 80 0 0 1 880 400 V606 Z" fill="url(#gPortalMono)"/>
+            <path class="hs-color" d="M720 606 V400 A80 80 0 0 1 880 400 V606 Z" fill="url(#gPortalColor)"/>
+            <path class="hs-halo" d="M700 606 V400 A100 100 0 0 1 900 400 V606" fill="none" stroke-width="3"/>
+            <text class="hs-label" x="800" y="290" text-anchor="middle" font-size="14">FUTUR · 2046</text>
+          </g>
+
+          <!-- ===== HOTSPOT: PAST (door in the left wall) ===== -->
+          <g class="hs hs-past" id="hs-past" data-zone="past" role="button" tabindex="0" aria-label="Passé, de 2006 à 2025. Les galeries historiques. Appuyez sur Entrée pour explorer.">
+            <polygon class="hs-mono" points="160,806 342.9,698.6 514.3,698.6 400,806" fill="url(#gSpillMono)"/>
+            <polygon class="hs-color" points="160,806 342.9,698.6 514.3,698.6 400,806" fill="url(#gSpillGold)"/>
+            <polygon class="hs-frame" points="152,270 350,315 350,696 152,811" fill="#07080c" stroke="rgba(232,237,245,0.22)" stroke-width="2"/>
+            <polygon class="hs-mono" points="160,286 342.9,327.1 342.9,698.6 160,806" fill="url(#gDoorMono)"/>
+            <polygon class="hs-color" points="160,286 342.9,327.1 342.9,698.6 160,806" fill="url(#gDoorGold)"/>
+            <g stroke="rgba(5,7,13,0.55)" stroke-width="2">
+              <line x1="220.4" y1="299.6" x2="220.4" y2="770.6"/><line x1="280.7" y1="313.1" x2="280.7" y2="735.1"/>
+            </g>
+            <polygon class="hs-halo" points="152,270 350,315 350,696 152,811" fill="none" stroke-width="3"/>
+            <text class="hs-label" transform="translate(158 248) skewY(12.7) scale(0.8 1)" font-size="22"><tspan x="0" y="0">PASSÉ</tspan><tspan class="hs-label-small" x="0" y="20" font-size="12">2006–2025</tspan></text>
+          </g>
+
+          <!-- ===== HOTSPOT: PRESENT (door in the right wall) ===== -->
+          <g class="hs hs-present" id="hs-present" data-zone="present" role="button" tabindex="0" aria-label="Présent, 2026. Le musée d'aujourd'hui. Appuyez sur Entrée pour explorer.">
+            <polygon class="hs-mono" points="1440,806 1257.1,698.6 1085.7,698.6 1200,806" fill="url(#gSpillMono)"/>
+            <polygon class="hs-color" points="1440,806 1257.1,698.6 1085.7,698.6 1200,806" fill="url(#gSpillCyan)"/>
+            <polygon class="hs-frame" points="1448,270 1250,315 1250,696 1448,811" fill="#07080c" stroke="rgba(232,237,245,0.22)" stroke-width="2"/>
+            <polygon class="hs-mono" points="1440,286 1257.1,327.1 1257.1,698.6 1440,806" fill="url(#gDoorMono)"/>
+            <polygon class="hs-color" points="1440,286 1257.1,327.1 1257.1,698.6 1440,806" fill="url(#gDoorCyan)"/>
+            <g stroke="rgba(5,7,13,0.55)" stroke-width="2">
+              <line x1="1379.6" y1="299.6" x2="1379.6" y2="770.6"/><line x1="1319.3" y1="313.1" x2="1319.3" y2="735.1"/>
+            </g>
+            <polygon class="hs-halo" points="1448,270 1250,315 1250,696 1448,811" fill="none" stroke-width="3"/>
+            <text class="hs-label" transform="translate(1442 248) skewY(-12.7) scale(0.8 1)" text-anchor="end" font-size="22"><tspan x="0" y="0">PRÉSENT</tspan><tspan class="hs-label-small" x="0" y="20" font-size="12">2026</tspan></text>
+          </g>
+
+          <!-- ===== HOTSPOT: INNOVATION BRIDGE (central installation) ===== -->
+          <g class="hs hs-bridge" id="hs-bridge" data-zone="bridge" role="button" tabindex="0" aria-label="Le Pont de l'innovation. Appuyez sur Entrée pour lancer la visite guidée.">
+            <rect x="620" y="470" width="360" height="360" fill="transparent"/>
+            <ellipse cx="800" cy="776" rx="300" ry="62" fill="url(#gSpillMono)" class="hs-mono"/>
+            <ellipse cx="800" cy="776" rx="300" ry="62" fill="url(#gSpillGold)" class="hs-color"/>
+            <ellipse cx="800" cy="772" rx="212" ry="44" fill="#0c0f16" stroke="rgba(232,237,245,0.18)" stroke-width="2" class="hs-frame"/>
+            <ellipse cx="800" cy="766" rx="190" ry="37" fill="#161a24"/>
+            <rect class="hs-mono" x="795" y="470" width="10" height="296" fill="url(#gBeamMono)"/>
+            <rect class="hs-color" x="795" y="470" width="10" height="296" fill="url(#gBeamColor)"/>
+            <!-- three rings: Past (gold), Present (cyan), Future (violet) -->
+            <ellipse class="hs-mono" cx="800" cy="690" rx="150" ry="30" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="2"/>
+            <ellipse class="hs-color" cx="800" cy="690" rx="150" ry="30" fill="none" stroke="#C9A55C" stroke-width="2.5"/>
+            <ellipse class="hs-mono" cx="800" cy="600" rx="115" ry="23" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="2"/>
+            <ellipse class="hs-color" cx="800" cy="600" rx="115" ry="23" fill="none" stroke="#4FD1E8" stroke-width="2.5"/>
+            <ellipse class="hs-mono" cx="800" cy="515" rx="80" ry="16" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="2"/>
+            <ellipse class="hs-color" cx="800" cy="515" rx="80" ry="16" fill="none" stroke="#8D7BFF" stroke-width="2.5"/>
+            <!-- slowly moving light on each ring -->
+            <ellipse class="ring-dash" cx="800" cy="690" rx="150" ry="30" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="2" stroke-dasharray="3 14"/>
+            <ellipse class="ring-dash" cx="800" cy="600" rx="115" ry="23" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="2" stroke-dasharray="3 14"/>
+            <ellipse class="ring-dash" cx="800" cy="515" rx="80" ry="16" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="2" stroke-dasharray="3 14"/>
+            <circle class="hs-mono" cx="950" cy="690" r="5" fill="#fff"/><circle class="hs-color" cx="950" cy="690" r="6" fill="#E9C77B"/>
+            <circle class="hs-mono" cx="915" cy="600" r="5" fill="#fff"/><circle class="hs-color" cx="915" cy="600" r="6" fill="#6FE3F5"/>
+            <circle class="hs-mono" cx="880" cy="515" r="5" fill="#fff"/><circle class="hs-color" cx="880" cy="515" r="6" fill="#A99BFF"/>
+            <ellipse class="hs-halo" cx="800" cy="772" rx="212" ry="44" fill="none" stroke-width="3"/>
+            <text class="hs-label" x="800" y="842" text-anchor="middle" font-size="14">PONT DE L'INNOVATION</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="hall-vignette" aria-hidden="true"></div>
+
+      <!-- The museum name, hung from the ceiling -->
+      <div class="hall-sign">
+        <h1 class="hall-name">HUMANITÉ <span>2046</span></h1>
+        <p class="hall-sub">Le Musée du Temps</p>
+      </div>
+
+      <p class="hall-hint" id="hall-hint">
+        <span class="hint-mouse">Entrez. Survolez une porte pour la découvrir, puis cliquez pour entrer.</span>
+        <span class="hint-touch">Entrez. Glissez pour regarder autour de vous, touchez une porte pour la découvrir.</span>
+      </p>
+
+      <!-- Information label: appears when a zone is hovered, focused or tapped -->
+      <aside class="hall-panel" id="hall-panel" aria-live="polite">
+        <div class="hp-head">
+          <p class="hp-period" id="hp-period"></p>
+          <h2 class="hp-title" id="hp-title"></h2>
+          <p class="hp-challenge" id="hp-challenge"></p>
+        </div>
+        <p class="hp-text" id="hp-text"></p>
+        <button type="button" class="btn btn-zone" id="hp-btn">Explorer cette exposition <span aria-hidden="true">→</span></button>
+      </aside>
+    </section>
+
+
+    <!-- =============================================================
+         2. SALLE 1 — PASSÉ : LES GALERIES HISTORIQUES
+         Design : un musée classique (marbre, dorures, velours) présenté
+         comme un site web « rétro » de 2006 (Web 2.0, boutons glossy,
+         compteur de visites, mise en page centrée 980 px).
+         ============================================================= -->
+    <section class="room room-past" id="room-past" data-index="0" aria-labelledby="past-title">
+      <div class="arch" aria-hidden="true">
+        <div class="arch-back"></div><div class="arch-ceiling"></div>
+        <div class="arch-wall-l"></div><div class="arch-wall-r"></div>
+        <div class="arch-floor"></div><div class="arch-lines"></div><div class="arch-glow"></div>
+      </div>
+      <div class="room-scroll">
+        <div class="room-inner">
+          <div class="retro-site">
+
+            <div class="retro-topstrip" aria-hidden="true">
+              <span>★ Bienvenue sur le site officiel du Musée des Galeries Historiques ★</span>
+              <span class="retro-date">Dernière mise à jour : 14/03/2006</span>
+            </div>
+
+            <header class="signage retro-banner">
+              <div class="retro-portrait">
+                <img src="images/passe.png" alt="Une galerie ancienne aux panneaux dorés éclairés à la bougie">
+              </div>
+              <div class="retro-banner-text">
+                <p class="eyebrow">Salle 01 · 2006 — 2025</p>
+                <h2 class="room-title" id="past-title">Les Galeries Historiques</h2>
+                <p class="signage-sub">Échos de l'innovation humaine : un voyage à travers les technologies qui ont transformé la vie quotidienne.</p>
+              </div>
+              <span class="retro-burst" aria-hidden="true">Nouveau&nbsp;!</span>
+            </header>
+
+            <div class="retro-menu" aria-hidden="true">
+              <span class="is-on">Accueil</span><span>Collections</span><span>Frise chronologique</span><span>Livre d'or</span><span>Plan du musée</span><span>Contact</span>
+            </div>
+
+            <div class="retro-marquee" aria-hidden="true">
+              <span>✦ Exposition permanente : quatre collections à découvrir ✦ Entrée libre pour toutes et tous ✦ Ouvert la nuit du 3 au 4 décembre ✦ Visites guidées sur le Pont de l'innovation ✦</span>
+            </div>
+
+            <div class="retro-layout">
+              <aside class="retro-sidebar" aria-label="Informations pratiques">
+                <div class="retro-box">
+                  <h4 class="retro-box-title">Infos pratiques</h4>
+                  <ul class="retro-list">
+                    <li>Galerie Est — Informatique</li>
+                    <li>Galerie Ouest — Communication</li>
+                    <li>Rotonde — Notre planète</li>
+                    <li>Crypte — Les archives</li>
+                  </ul>
+                </div>
+                <div class="retro-box">
+                  <h4 class="retro-box-title">Compteur de visites</h4>
+                  <div class="retro-counter" aria-label="Nombre de visites : 020 062"><span>0</span><span>2</span><span>0</span><span>0</span><span>6</span><span>2</span></div>
+                  <p class="retro-tiny">visiteurs depuis l'ouverture</p>
+                </div>
+                <div class="retro-box retro-box-note">
+                  <p class="retro-tiny">Site optimisé pour un affichage en 1024×768 avec Internet Explorer 6 ou Firefox 1.5.</p>
+                  <div class="retro-badges" aria-hidden="true"><span>HTML 4.01</span><span>CSS ✓</span><span>RSS</span></div>
+                </div>
+              </aside>
+
+              <div class="retro-main">
+                <p class="proto-note">Explorez quatre collections permanentes. Chaque objet raconte comment les êtres humains ont changé leur façon de calculer, de communiquer et de comprendre le monde.</p>
+
+                <div class="history-intro">
+                  <span class="history-index">L'HISTOIRE HUMAINE / 01</span>
+                  <h3>Chaque invention change ce qui vient après.</h3>
+                  <p>Des premiers ordinateurs personnels à un monde relié par des réseaux invisibles, la technologie est aussi une histoire de l'imagination humaine.</p>
+                </div>
+
+                <div class="history-grid">
+                  <article class="history-card history-computing">
+                    <div class="history-art art-computing" role="img" aria-label="Illustration d'un ordinateur ancien devenant un ordinateur moderne">
+                      <span class="art-orbit"></span><span class="art-device old-device"></span><span class="art-device new-device"></span>
+                      <span class="art-caption">ANNÉES 1970 → AUJOURD'HUI</span>
+                    </div>
+                    <div class="history-copy">
+                      <p class="eyebrow">COLLECTION 01 · INFORMATIQUE</p>
+                      <h3>L'évolution de la technologie</h3>
+                      <p>Des machines grandes comme une pièce aux premiers ordinateurs personnels, jusqu'aux appareils portables et aux systèmes intelligents : découvrez comment l'informatique est entrée dans la vie quotidienne.</p>
+                      <button class="history-toggle" type="button" aria-expanded="false">Explorer la collection <span>＋</span></button>
+                      <div class="history-detail"><p><strong>Regardez de plus près :</strong> les interfaces sont devenues plus visuelles, le stockage plus petit, et l'informatique est passée des salles spécialisées à nos poches.</p><div class="mini-timeline"><span>Années 1970 · Ordinateurs centraux</span><span>Années 1980 · Ordinateurs personnels</span><span>Années 2000 · Ère mobile</span><span>Années 2020 · L'IA partout</span></div><p class="team-note"><strong>L'équipe derrière :</strong> des ingénieurs, des chercheurs et des passionnés de clubs informatiques qui bricolaient leurs propres machines.</p></div>
+                    </div>
+                  </article>
+
+                  <article class="history-card history-communication">
+                    <div class="history-art art-communication" role="img" aria-label="Illustration de la communication, des lettres aux réseaux numériques">
+                      <span class="signal signal-one"></span><span class="signal signal-two"></span><span class="signal signal-three"></span>
+                      <span class="art-caption">DISTANCE → CONNEXION</span>
+                    </div>
+                    <div class="history-copy">
+                      <p class="eyebrow">COLLECTION 02 · CONNEXION</p>
+                      <h3>La révolution de la communication</h3>
+                      <p>Lettres, appels téléphoniques, e-mails et messageries instantanées : chaque nouveau média a changé la vitesse à laquelle les idées voyagent et la façon dont nous restons en contact.</p>
+                      <button class="history-toggle" type="button" aria-expanded="false">Explorer la collection <span>＋</span></button>
+                      <div class="history-detail"><p><strong>Regardez de plus près :</strong> la communication est passée des messages individuels aux communautés mondiales, à la collaboration en direct et au partage instantané.</p><div class="mini-timeline"><span>Années 1840 · Télégraphe</span><span>Années 1870 · Téléphone</span><span>Années 1990 · Web et e-mail</span><span>Années 2010 · Réseaux sociaux</span></div><p class="team-note"><strong>L'équipe derrière :</strong> des télégraphistes aux créateurs du Web, des milliers de personnes qui voulaient simplement se parler.</p></div>
+                    </div>
+                  </article>
+
+                  <article class="history-card history-planet">
+                    <div class="history-art art-planet" role="img" aria-label="Planète Terre stylisée entourée d'anneaux d'énergie verte">
+                      <span class="planet-globe"></span><span class="planet-ring"></span><span class="planet-star"></span>
+                      <span class="art-caption">HUMANITÉ / TERRE</span>
+                    </div>
+                    <div class="history-copy">
+                      <p class="eyebrow">COLLECTION 03 · NOTRE PLANÈTE</p>
+                      <h3>L'humanité et la planète</h3>
+                      <p>La technologie a transformé notre manière d'utiliser l'énergie, de produire notre nourriture et d'observer notre environnement — tout en soulevant de nouvelles questions de responsabilité.</p>
+                      <button class="history-toggle" type="button" aria-expanded="false">Explorer la collection <span>＋</span></button>
+                      <div class="history-detail"><p><strong>Regardez de plus près :</strong> satellites, capteurs et données nous aident à surveiller les écosystèmes, à comprendre les changements environnementaux et à développer des solutions plus propres.</p><div class="mini-timeline"><span>Années 1960 · Observation de la Terre</span><span>Années 1990 · Données climatiques</span><span>Années 2010 · Essor des renouvelables</span><span>Aujourd'hui · Surveillance intelligente</span></div><p class="team-note"><strong>L'équipe derrière :</strong> des climatologues, des agences spatiales et des citoyens qui mesurent, partagent et alertent.</p></div>
+                    </div>
+                  </article>
+
+                  <article class="history-card history-memory">
+                    <div class="history-art art-memory" role="img" aria-label="Frise lumineuse d'archives numériques">
+                      <span class="memory-line"></span><span class="memory-node node-a"></span><span class="memory-node node-b"></span><span class="memory-node node-c"></span><span class="memory-node node-d"></span>
+                      <span class="art-caption">2006 — 2025</span>
+                    </div>
+                    <div class="history-copy">
+                      <p class="eyebrow">COLLECTION 04 · ARCHIVES</p>
+                      <h3>La mémoire numérique</h3>
+                      <p>Une frise vivante de l'ère numérique : les appareils, les plateformes et les idées qui ont marqué les années 2006 à 2025.</p>
+                      <button class="history-toggle" type="button" aria-expanded="false">Explorer la collection <span>＋</span></button>
+                      <div class="history-detail"><p><strong>Regardez de plus près :</strong> choisissez une étape et demandez-vous ce qu'elle a changé dans l'éducation, le travail, la culture ou le partage des connaissances.</p><div class="mini-timeline"><span>2006 · Le Web devient social</span><span>2007 · L'ère du smartphone</span><span>2020 · La vie à distance</span><span>2025 · IA générative</span></div><p class="team-note"><strong>L'équipe derrière :</strong> des archivistes, des bénévoles de projets ouverts et chacun de nous, qui laissons une trace numérique.</p></div>
+                    </div>
+                  </article>
+                </div>
+
+                <!-- Collections insolites : savants un peu fous, hasards heureux,
+                     inventeurs du dimanche et collectifs passionnés -->
+                <section class="curio" aria-labelledby="curio-title">
+                  <div class="curio-head">
+                    <span class="history-index">COLLECTIONS INSOLITES / 02</span>
+                    <h3 id="curio-title">Le Cabinet des curiosités</h3>
+                    <p>Savants un peu fous, hasards heureux, inventeurs passionnés et collectifs d'anonymes : les réussites de l'Humanité ne naissent pas toujours là où on les attend.</p>
+                  </div>
+                  <div class="curio-grid">
+                    <article class="curio-case">
+                      <div class="curio-bell" aria-hidden="true"><span class="curio-object">🐸</span></div>
+                      <div class="curio-label">
+                        <p class="curio-kind">Savant un peu fou</p>
+                        <h4>La grenouille qui lévite</h4>
+                        <p>En 2000, le physicien Andre Geim fait léviter une grenouille grâce à un aimant très puissant et reçoit un prix Ig Nobel. Dix ans plus tard, il obtient le vrai prix Nobel de physique pour le graphène : il est le seul à avoir reçu les deux.</p>
+                        <p class="team-note"><strong>L'équipe derrière :</strong> Andre Geim et Konstantin Novoselov, à l'université de Manchester.</p>
+                      </div>
+                    </article>
+                    <article class="curio-case">
+                      <div class="curio-bell" aria-hidden="true"><span class="curio-object">🩹</span></div>
+                      <div class="curio-label">
+                        <p class="curio-kind">Hasard heureux</p>
+                        <h4>Le graphène et le ruban adhésif</h4>
+                        <p>Comment isoler une couche de carbone épaisse d'un seul atome ? En arrachant des couches de graphite avec… du ruban adhésif, lors d'expériences du vendredi soir. Ce matériau ultra-fin et ultra-résistant est récompensé par le Nobel en 2010.</p>
+                        <p class="team-note"><strong>L'équipe derrière :</strong> un laboratoire qui s'autorisait des expériences « pour voir ».</p>
+                      </div>
+                    </article>
+                    <article class="curio-case">
+                      <div class="curio-bell" aria-hidden="true"><span class="curio-object">📡</span></div>
+                      <div class="curio-label">
+                        <p class="curio-kind">Hasard heureux</p>
+                        <h4>Le sursaut venu de nulle part</h4>
+                        <p>En 2007, en fouillant de vieilles données de radiotélescope, un étudiant et son professeur repèrent un éclair radio de quelques millisecondes venu de très loin. Les « sursauts radio rapides » sont devenus l'un des grands mystères de l'astronomie.</p>
+                        <p class="team-note"><strong>L'équipe derrière :</strong> l'astronome Duncan Lorimer et son étudiant David Narkevic.</p>
+                      </div>
+                    </article>
+                    <article class="curio-case">
+                      <div class="curio-bell" aria-hidden="true"><span class="curio-object">🎮</span></div>
+                      <div class="curio-label">
+                        <p class="curio-kind">Collectif passionné</p>
+                        <h4>Des joueurs au secours de la science</h4>
+                        <p>En 2011, des joueurs du jeu en ligne Foldit trouvent en quelques semaines la structure d'une protéine liée à un virus, une énigme sur laquelle les chercheurs butaient depuis des années.</p>
+                        <p class="team-note"><strong>L'équipe derrière :</strong> des milliers de joueurs anonymes et des chercheurs de l'université de Washington.</p>
+                      </div>
+                    </article>
+                    <article class="curio-case curio-wide">
+                      <div class="curio-bell" aria-hidden="true"><span class="curio-object">🏅</span></div>
+                      <div class="curio-label">
+                        <p class="curio-kind">Inventeurs du dimanche</p>
+                        <h4>L'esprit du concours Lépine</h4>
+                        <p>Créé à Paris en 1901, le concours Lépine récompense chaque année des inventeurs indépendants : bricoleurs de génie, étudiants, retraités… Il rappelle qu'une bonne idée peut naître dans un garage autant que dans un laboratoire.</p>
+                        <p class="team-note"><strong>L'équipe derrière :</strong> vous, peut-être, l'année prochaine.</p>
+                      </div>
+                    </article>
+                  </div>
+                </section>
+              </div>
+            </div>
+
+            <footer class="retro-footer">
+              <p aria-hidden="true">© 2006 Musée des Galeries Historiques — Tous droits réservés · <u>Webmaster</u> · <u>Mentions légales</u> · <u>Ajouter aux favoris</u></p>
+              <button type="button" class="egg-btn js-egg" title="Une vitrine secrète ?" aria-label="Ouvrir la vitrine secrète : 20 ans de la Nuit de l'Info">20</button>
+            </footer>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="station" data-station="0" aria-label="Pont de l'innovation, étape 1 sur 3. Lancer la visite guidée.">
+        <span class="station-beam" aria-hidden="true"></span><span class="station-label">Pont · Étape 1</span>
+      </button>
+    </section>
+
+    <!-- =============================================================
+         3. SALLE 2 — PRÉSENT : LE MUSÉE D'AUJOURD'HUI
+         Design : un musée contemporain « white cube » — murs blancs,
+         béton ciré, cartels minimalistes, écrans numériques.
+         ============================================================= -->
+    <section class="room room-present" id="room-present" data-index="1" aria-labelledby="present-title">
+      <div class="arch" aria-hidden="true">
+        <div class="arch-back"></div><div class="arch-ceiling"></div>
+        <div class="arch-wall-l"></div><div class="arch-wall-r"></div>
+        <div class="arch-floor"></div><div class="arch-lines"></div><div class="arch-glow"></div>
+      </div>
+      <div class="room-scroll">
+        <div class="room-inner">
+          <div class="now-hero">
+            <header class="signage now-label">
+              <p class="eyebrow">Salle 02 · Le monde en 2026</p>
+              <h2 class="room-title" id="present-title">Une année qui fait avancer l'humanité</h2>
+              <p class="signage-sub">Quatre rencontres internationales qui mettent en lumière l'avenir de notre planète, de l'intelligence artificielle, de la robotique et de l'espace.</p>
+              <p class="proto-note">Une sélection d'événements réels organisés en 2026. Ouvrez une exposition pour découvrir ses grandes questions et sa source officielle.</p>
+            </header>
+          </div>
+
+          <div class="present-feature">
+            <img class="present-feature-img" src="images/present.png" alt="Un centre de contrôle circulaire aux écrans turquoise">
+            <div class="present-feature-copy">
+              <span class="present-feature-kicker">LE MONDE / 2026</span>
+              <p>Les idées deviennent des actions quand le monde se rencontre.</p>
+            </div>
+            <span class="present-feature-line"></span>
+          </div>
+
+          <div class="event-grid">
+            <article class="event-card event-ai">
+              <div class="event-visual">
+                <div class="event-visual-label">01 / INTELLIGENCE</div><div class="ai-orb"><span></span></div>
+                <span class="event-city">GENÈVE · SUISSE</span>
+              </div>
+              <div class="event-copy">
+                <p class="eyebrow">7 — 10 JUILLET 2026 · UIT</p>
+                <h3>Sommet mondial AI for Good</h3>
+                <p>Dirigeants, chercheurs et innovateurs du monde entier ont exploré comment l'intelligence artificielle peut servir l'humanité, des solutions concrètes à la gouvernance et aux normes.</p>
+                <div class="event-tags"><span>Intelligence artificielle</span><span>Coopération mondiale</span></div>
+                <p class="team-note"><strong>L'équipe derrière :</strong> l'Union internationale des télécommunications (UIT) et des dizaines d'agences de l'ONU partenaires.</p>
+                <a class="event-source" href="https://aiforgood.itu.int/summit26/" target="_blank" rel="noopener">Voir l'événement officiel ↗</a>
+              </div>
+            </article>
+
+            <article class="event-card event-robotics">
+              <div class="event-visual">
+                <div class="event-visual-label">02 / ROBOTIQUE</div><div class="robot-grid"><span></span><span></span><span></span></div>
+                <span class="event-city">VIENNE · AUTRICHE</span>
+              </div>
+              <div class="event-copy">
+                <p class="eyebrow">1 — 5 JUIN 2026 · IEEE</p>
+                <h3>IEEE ICRA 2026</h3>
+                <p>La grande conférence de robotique et d'automatisation a réuni chercheurs et industriels autour de l'apprentissage des robots, des systèmes autonomes, de la robotique médicale et plus encore.</p>
+                <div class="event-tags"><span>Robotique</span><span>Automatisation</span></div>
+                <p class="team-note"><strong>L'équipe derrière :</strong> la société de robotique et d'automatisation de l'IEEE et des milliers de chercheurs du monde entier.</p>
+                <a class="event-source" href="https://2026.ieee-icra.org/about/" target="_blank" rel="noopener">Voir l'événement officiel ↗</a>
+              </div>
+            </article>
+
+            <article class="event-card event-climate">
+              <div class="event-visual">
+                <div class="event-visual-label">03 / PLANÈTE</div><div class="climate-earth"><span></span></div>
+                <span class="event-city">ANTALYA · TURQUIE</span>
+              </div>
+              <div class="event-copy">
+                <p class="eyebrow">9 — 20 NOVEMBRE 2026 · CCNUCC</p>
+                <h3>COP31 des Nations unies</h3>
+                <p>La conférence de l'ONU sur le climat a réuni les pays et les observateurs pour faire progresser l'action climatique, la transition énergétique et la mise en œuvre concrète des engagements.</p>
+                <div class="event-tags"><span>Action climatique</span><span>Transition énergétique</span></div>
+                <p class="team-note"><strong>L'équipe derrière :</strong> les près de 200 pays membres de la Convention-cadre des Nations unies sur les changements climatiques.</p>
+                <a class="event-source" href="https://unfccc.int/cop31" target="_blank" rel="noopener">Voir l'événement officiel ↗</a>
+              </div>
+            </article>
+
+            <article class="event-card event-space">
+              <div class="event-visual">
+                <div class="event-visual-label">04 / AU-DELÀ DE LA TERRE</div><div class="space-scene"><span class="space-planet"></span><i></i><b></b></div>
+                <span class="event-city">ANTALYA · TURQUIE</span>
+              </div>
+              <div class="event-copy">
+                <p class="eyebrow">5 — 9 OCTOBRE 2026 · IAF</p>
+                <h3>Congrès international d'astronautique</h3>
+                <p>La communauté spatiale mondiale s'est réunie pour partager les avancées en sciences spatiales, en exploration, dans l'industrie et dans les technologies qui façonnent l'avenir de l'humanité au-delà de la Terre.</p>
+                <div class="event-tags"><span>Exploration spatiale</span><span>Science</span></div>
+                <p class="team-note"><strong>L'équipe derrière :</strong> la Fédération internationale d'astronautique, qui réunit agences spatiales, entreprises et universités.</p>
+                <a class="event-source" href="https://www.iac2026.org/iac-2026" target="_blank" rel="noopener">Voir l'événement officiel ↗</a>
+              </div>
+            </article>
+          </div>
+
+          <!-- Exposition éphémère : n'existe que pendant la Nuit de l'Info -->
+          <section class="ephemeral" aria-labelledby="ephemeral-title">
+            <div class="ephemeral-head">
+              <p class="eyebrow"><span class="live-dot" aria-hidden="true"></span> Exposition éphémère · une seule nuit</p>
+              <h3 id="ephemeral-title">La Nuit de l'Info</h3>
+              <p class="ephemeral-lead" id="ephemeral-lead">Du jeudi 3 décembre à 16h39 au vendredi 4 décembre à 8h01, des milliers d'étudiantes et d'étudiants codent toute la nuit pour imaginer l'avenir. Cette salle ferme ses portes au lever du jour.</p>
+              <div class="countdown" id="countdown" aria-live="polite">
+                <span class="countdown-label" id="countdown-label">Fermeture de l'exposition dans</span>
+                <span class="countdown-value" id="countdown-value">--:--:--</span>
+                <span class="countdown-sub" id="countdown-sub"></span>
+              </div>
+              <button type="button" class="replay-btn" id="night-replay"><span aria-hidden="true">↺</span> Revivre la nuit</button>
+            </div>
+            <!-- Le ciel de la nuit : du crépuscule (16h39) à l'aube (8h01) -->
+            <div class="night-sky" id="night-sky" aria-hidden="true">
+              <div class="sky-dim"></div>
+              <div class="sky-lit"><span class="sky-stars"></span></div>
+              <span class="sky-moon"></span>
+              <span class="sky-sun"></span>
+              <span class="sky-skyline"></span>
+              <span class="sky-stamp" id="sky-stamp">Nuit accomplie</span>
+            </div>
+            <ol class="night-line" id="night-line">
+              <li data-t="0"><span class="night-hour">16h39</span><strong>Le coup d'envoi</strong><span>Le sujet est révélé : il faut imaginer le musée des réussites de l'Humanité.</span></li>
+              <li data-t="201"><span class="night-hour">20h00</span><strong>Les idées fusent</strong><span>Les équipes dessinent, débattent et choisissent leurs salles.</span></li>
+              <li data-t="441"><span class="night-hour">00h00</span><strong>Minuit, le code coule</strong><span>Café, pizzas et premières pages qui s'affichent enfin.</span></li>
+              <li data-t="681"><span class="night-hour">04h00</span><strong>L'heure du doute</strong><span>Les bugs résistent, mais l'entraide entre équipes aussi.</span></li>
+              <li data-t="922"><span class="night-hour">08h01</span><strong>Le rideau tombe</strong><span>Les projets sont rendus : l'avenir a été imaginé en une nuit.</span></li>
+            </ol>
+          </section>
+        </div>
+      </div>
+      <button type="button" class="station" data-station="1" aria-label="Pont de l'innovation, étape 2 sur 3. Lancer la visite guidée.">
+        <span class="station-beam" aria-hidden="true"></span><span class="station-label">Pont · Étape 2</span>
+      </button>
+    </section>
+
+    <!-- =============================================================
+         4. SALLE 3 — FUTUR : LES ESPACES 2046
+         Design : un musée de 2046 — hologrammes, verre, sol en grille
+         lumineuse, interfaces HUD, néons cyan et violet.
+         ============================================================= -->
+    <section class="room room-future" id="room-future" data-index="2" aria-labelledby="future-title">
+      <div class="arch" aria-hidden="true">
+        <div class="arch-back"></div><div class="arch-ceiling"></div>
+        <div class="arch-wall-l"></div><div class="arch-wall-r"></div>
+        <div class="arch-floor"></div><div class="arch-lines"></div><div class="arch-glow"></div>
+      </div>
+      <div class="fx-grid" aria-hidden="true"></div>
+      <div class="fx-stars" aria-hidden="true"></div>
+
+      <div class="room-scroll">
+        <div class="room-inner">
+          <div class="fx-hero">
+            <header class="signage">
+              <p class="eyebrow"><span class="fx-blink" aria-hidden="true">●</span> Salle 03 &nbsp;·&nbsp; 2046 &nbsp;·&nbsp; Transmission en cours</p>
+              <h2 class="room-title" id="future-title">L'Humanité, 2046</h2>
+              <p class="signage-sub">Quatre espaces d'exposition imaginés. Des scénarios créatifs, pas des prédictions.</p>
+            </header>
+            <figure class="fx-holo mem">
+              <img src="images/futur.png" alt="Un espace d'exposition futuriste aux vitrines holographiques bleues">
+              <figcaption>HOLO-ARCHIVE · ESPACE 2046</figcaption>
+            </figure>
+          </div>
+
+          <!-- Trois capsules de lumière : survoler, cibler ou toucher pour ouvrir -->
+          <div class="pillars">
+
+            <article class="pillar mem" id="pillar-1">
+              <button type="button" class="pillar-btn" aria-expanded="false" aria-controls="pillar-1-more">
+                <span class="pillar-num">01</span>
+                <span class="pillar-title">L'intelligence de demain</span>
+              </button>
+              <div class="pillar-more" id="pillar-1-more">
+                <ul class="zone-themes">
+                  <li>Intelligence artificielle</li>
+                  <li>Collaboration humain–machine</li>
+                  <li>Éducation et recherche du futur</li>
+                </ul>
+                <p class="scenario"><span class="tag tag-blue">Scénario</span> Un compagnon d'apprentissage qui s'adapte à chaque élève, tandis que les enseignants gardent la main.</p>
+              </div>
+            </article>
+
+            <article class="pillar mem" id="pillar-2">
+              <button type="button" class="pillar-btn" aria-expanded="false" aria-controls="pillar-2-more">
+                <span class="pillar-num">02</span>
+                <span class="pillar-title">Une planète réinventée</span>
+              </button>
+              <div class="pillar-more" id="pillar-2-more">
+                <ul class="zone-themes">
+                  <li>Technologies environnementales</li>
+                  <li>Numérique durable</li>
+                  <li>Villes intelligentes et gestion des ressources</li>
+                </ul>
+                <p class="scenario"><span class="tag tag-blue">Scénario</span> Des villes qui équilibrent énergie, eau et transports en temps réel, avec des données ouvertes que chaque citoyen peut lire.</p>
+              </div>
+            </article>
+
+            <article class="pillar mem" id="pillar-3">
+              <button type="button" class="pillar-btn" aria-expanded="false" aria-controls="pillar-3-more">
+                <span class="pillar-num">03</span>
+                <span class="pillar-title">La vie humaine en 2046</span>
+              </button>
+              <div class="pillar-more" id="pillar-3-more">
+                <ul class="zone-themes">
+                  <li>Technologies de santé</li>
+                  <li>Communication du futur</li>
+                  <li>Vie quotidienne et relations humaines</li>
+                </ul>
+                <p class="scenario"><span class="tag tag-blue">Scénario</span> Des soins qui commencent à la maison, avec des outils de prévention que chacun contrôle et comprend.</p>
+              </div>
+            </article>
+          </div>
+
+
+          <!-- Salle Résilience 2046 -->
+          <section class="resilience" aria-labelledby="resilience-title">
+            <p class="eyebrow">Espace 05 &nbsp;·&nbsp; Scénarios imaginés</p>
+            <h3 class="resilience-title" id="resilience-title">Résilience 2046</h3>
+            <p class="resilience-lead">« Malgré des évènements parfois terribles, l'Humanité a trouvé un moyen de vivre et de se développer de manière intelligente. » Voici comment, peut-être.</p>
+            <div class="resilience-grid">
+              <article class="res-card mem">
+                <span class="res-icon" aria-hidden="true">🌊</span>
+                <h4>Les villes-éponges</h4>
+                <p>Après des inondations à répétition, les villes ont remplacé le béton par des parcs, des toits végétalisés et des sols qui boivent l'eau de pluie.</p>
+              </article>
+              <article class="res-card mem">
+                <span class="res-icon" aria-hidden="true">⚡</span>
+                <h4>L'énergie partagée</h4>
+                <p>Chaque quartier produit, stocke et échange sa propre électricité solaire et éolienne. Une panne locale ne plonge plus personne dans le noir.</p>
+              </article>
+              <article class="res-card mem">
+                <span class="res-icon" aria-hidden="true">🤝</span>
+                <h4>La grande coopération</h4>
+                <p>Face aux crises, les pays ont mis en commun leurs données climatiques et médicales. Les alertes partent en quelques minutes, partout dans le monde.</p>
+              </article>
+              <article class="res-card mem">
+                <span class="res-icon" aria-hidden="true">🌱</span>
+                <h4>Le numérique sobre</h4>
+                <p>Les appareils se réparent, durent vingt ans et consomment dix fois moins. Le progrès se mesure enfin à ce qu'il économise.</p>
+              </article>
+            </div>
+            <p class="scenario-note">Ces scénarios sont des fictions inspirantes, pas des prédictions.</p>
+          </section>
+
+          <!-- Exposition 04 : la plateforme interactive -->
+          <article class="platform" aria-labelledby="platform-title">
+            <p class="eyebrow">04 &nbsp;·&nbsp; Exposition interactive</p>
+            <h3 class="platform-title" id="platform-title">Votre futur commence ici</h3>
+            <p class="platform-lead">Imaginez une invention ou une idée pour 2046 et ajoutez-la à la galerie.</p>
+
+            <div class="idea-layout">
+              <form class="idea-form" id="idea-form" autocomplete="off">
+                <label for="idea-text">Votre idée pour 2046</label>
+                <textarea id="idea-text" rows="4" maxlength="160" placeholder="Par exemple : un …"></textarea>
+                <div class="idea-row">
+                  <span class="muted small" id="idea-count">0 / 160</span>
+                  <button type="submit" class="btn btn-blue btn-small">Ajouter à la galerie</button>
+                </div>
+                <p class="idea-privacy small"><strong>Confidentialité :</strong> les idées sont enregistrées uniquement dans votre navigateur (localStorage). Elles ne sont envoyées nulle part et les autres visiteurs ne peuvent pas les voir.</p>
+                <p class="idea-msg small" id="idea-msg" role="status"></p>
+              </form>
+
+              <div class="idea-gallery-wrap">
+                <h4 class="gallery-title">Galerie des innovations du futur</h4>
+                <ul class="idea-gallery" id="idea-gallery"></ul>
+                <button type="button" class="link-btn small" id="idea-clear" hidden>Effacer mes idées</button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <button type="button" class="station" data-station="2" aria-label="Pont de l'innovation, étape 3 sur 3. Lancer la visite guidée.">
+        <span class="station-beam" aria-hidden="true"></span>
+        <span class="station-label">Pont · Étape 3</span>
+      </button>
+    </section>
+
+  </main>
+
+
+  <!-- =================================================================
+       C. INNOVATION BRIDGE — guided tour panel (hidden until started)
+       ================================================================= -->
+  <aside class="tour" id="tour" hidden aria-label="Visite guidée du Pont de l'innovation">
+    <div class="tour-track" aria-hidden="true">
+      <span class="tour-dot" data-dot="0">Passé</span>
+      <span class="tour-line"></span>
+      <span class="tour-dot" data-dot="1">Présent</span>
+      <span class="tour-line"></span>
+      <span class="tour-dot" data-dot="2">Futur</span>
+    </div>
+    <div class="tour-guide">
+      <div class="robot" aria-hidden="true"><span class="robot-head"><i></i><i></i></span><span class="robot-body"></span></div>
+      <p class="robot-name">NOVA, votre guide <span class="robot-sub">venu de 2046</span></p>
+      <button type="button" class="voice-btn" id="tour-voice" aria-pressed="false">🔊 Narration</button>
+    </div>
+    <p class="tour-kicker" id="tour-kicker"></p>
+    <h3 class="tour-title" id="tour-title"></h3>
+    <p class="tour-text" id="tour-text"></p>
+    <p class="tour-label">Exemple illustratif · pas un lien historique officiel</p>
+    <div class="tour-actions">
+      <button type="button" class="btn btn-ghost btn-small" id="tour-back">← Retour</button>
+      <button type="button" class="btn btn-gold btn-small" id="tour-next">Étape suivante →</button>
+      <button type="button" class="link-btn small" id="tour-exit">Quitter la visite</button>
+    </div>
+  </aside>
+
+
+  <!-- =================================================================
+       D. THE VEIL — a coloured light that fades in and out during
+       a transition, so each room change feels like walking through a door
+       ================================================================= -->
+  <div class="veil" id="veil" data-tone="dark" aria-hidden="true"></div>
+
+
+  <!-- =================================================================
+       E. NOUVELLES FENÊTRES : intro IA, frise, accessibilité,
+          vitrine secrète, quiz, notifications
+       ================================================================= -->
+
+  <!-- Introduction : le prompt d'une obscure IA -->
+  <div class="intro" id="intro" role="dialog" aria-modal="true" aria-labelledby="intro-title" hidden>
+    <div class="intro-window">
+      <div class="intro-bar"><span></span><span></span><span></span><p>obscure-ia.exe — version 0.0.2026</p></div>
+      <div class="intro-chat" id="intro-chat">
+        <p class="intro-msg intro-ai" id="intro-title">Bonjour. Je suis une IA expérimentale. Écrivez n'importe quoi…</p>
+      </div>
+      <form class="intro-form" id="intro-form" autocomplete="off">
+        <label class="sr-only" for="intro-input">Votre message à l'IA</label>
+        <input id="intro-input" type="text" maxlength="80" placeholder="Écrivez n'importe quoi…">
+        <button type="submit" class="btn btn-small intro-send">Envoyer</button>
+      </form>
+      <button type="button" class="link-btn small intro-skip" id="intro-skip">Passer l'introduction</button>
+    </div>
+    <div class="intro-warp" aria-hidden="true"></div>
+  </div>
+
+  <!-- Frise chronologique 2006 → 2046 -->
+  <div class="modal" id="timeline-modal" role="dialog" aria-modal="true" aria-labelledby="tl-title" hidden>
+    <div class="modal-box timeline-box">
+      <button type="button" class="modal-close" data-close aria-label="Fermer la frise">×</button>
+      <p class="eyebrow">40 ans d'aventures humaines</p>
+      <h2 id="tl-title">La frise 2006 → 2046</h2>
+      <p class="tl-help">Faites glisser le curseur (ou utilisez les flèches du clavier) pour voyager dans le temps.</p>
+      <input type="range" id="tl-range" min="2006" max="2046" step="1" value="2006" aria-describedby="tl-help-live">
+      <div class="tl-scale" aria-hidden="true"><span>2006</span><span>2016</span><span>2026</span><span>2036</span><span>2046</span></div>
+      <div class="tl-card" id="tl-card" aria-live="polite">
+        <p class="tl-era" id="tl-era"></p>
+        <p class="tl-year" id="tl-year"></p>
+        <h3 id="tl-title-item"></h3>
+        <p id="tl-text"></p>
+      </div>
+      <button type="button" class="btn btn-small tl-go" id="tl-go">Visiter cette époque →</button>
+      <p class="sr-only" id="tl-help-live">Les années 2006 à 2025 sont des faits réels ; 2026 présente des événements réels ; 2027 à 2046 sont des scénarios imaginés.</p>
+    </div>
+  </div>
+
+  <!-- Panneau d'accessibilité -->
+  <div class="a11y-panel" id="a11y-panel" role="dialog" aria-labelledby="a11y-title" hidden>
+    <div class="a11y-head">
+      <h2 id="a11y-title">Accessibilité</h2>
+      <button type="button" class="modal-close" data-close aria-label="Fermer le panneau d'accessibilité">×</button>
+    </div>
+    <p class="a11y-intro">Un musée ouvert à toutes et tous : adaptez la visite à vos besoins. Vos réglages sont mémorisés.</p>
+    <div class="a11y-row">
+      <span id="a11y-size-label">Taille du texte</span>
+      <div class="a11y-seg" role="group" aria-labelledby="a11y-size-label">
+        <button type="button" data-size="0" aria-pressed="true">A</button>
+        <button type="button" data-size="1" aria-pressed="false">A+</button>
+        <button type="button" data-size="2" aria-pressed="false">A++</button>
+      </div>
+    </div>
+    <label class="a11y-toggle"><input type="checkbox" id="a11y-contrast"> <span>Contraste élevé</span></label>
+    <label class="a11y-toggle"><input type="checkbox" id="a11y-dys"> <span>Police lisible (dyslexie)</span></label>
+    <label class="a11y-toggle"><input type="checkbox" id="a11y-still"> <span>Arrêter les animations</span></label>
+    <label class="a11y-toggle"><input type="checkbox" id="a11y-voice"> <span>Lecture vocale des cartels</span></label>
+    <button type="button" class="btn btn-small a11y-read" id="a11y-read">▶ Lire la salle à voix haute</button>
+    <button type="button" class="link-btn small" id="a11y-reset">Réinitialiser</button>
+  </div>
+
+  <!-- Vitrine secrète : 20 ans de la Nuit de l'Info -->
+  <div class="modal" id="egg-modal" role="dialog" aria-modal="true" aria-labelledby="egg-title" hidden>
+    <div class="modal-box egg-box">
+      <button type="button" class="modal-close" data-close aria-label="Fermer la vitrine secrète">×</button>
+      <div class="egg-moon" aria-hidden="true">20</div>
+      <p class="eyebrow">Vitrine secrète · vous l'avez trouvée !</p>
+      <h2 id="egg-title">20 ans de Nuit de l'Info</h2>
+      <p>Vingt éditions de défis, de problématiques climatiques et sociales, mais surtout vingt ans de créativité, de partage et de convivialité, le temps d'une nuit pas tout à fait comme les autres.</p>
+      <p>Cette vitrine est dédiée à toutes les Nuitudiantes et à tous les Nuitudiants qui, une nuit par an, codent pour un monde meilleur. <strong>Et surtout, n'oubliez pas de vous amuser !</strong></p>
+      <p class="egg-tip">Astuce : tapez « 20 » n'importe où dans le musée pour revenir ici.</p>
+    </div>
+  </div>
+
+  <!-- Quiz et diplôme de fin de visite -->
+  <div class="modal" id="quiz-modal" role="dialog" aria-modal="true" aria-labelledby="quiz-title" hidden>
+    <div class="modal-box quiz-box">
+      <button type="button" class="modal-close" data-close aria-label="Fermer le quiz">×</button>
+      <p class="eyebrow">Fin de la visite · NOVA vous met au défi</p>
+      <h2 id="quiz-title">Le quiz du voyageur temporel</h2>
+      <div id="quiz-body"></div>
+      <div class="quiz-end" id="quiz-end" hidden>
+        <p class="quiz-score" id="quiz-score"></p>
+        <label for="quiz-name">Votre nom pour le diplôme</label>
+        <input id="quiz-name" type="text" maxlength="40" placeholder="Participant·e anonyme">
+        <div class="quiz-actions">
+          <button type="button" class="btn btn-gold btn-small" id="quiz-diploma">Télécharger mon diplôme</button>
+          <button type="button" class="link-btn small" id="quiz-retry">Recommencer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+  <script src="extras.js"></script>
+</body>
+</html>
